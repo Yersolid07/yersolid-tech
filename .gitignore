@@ -1,0 +1,28 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.local
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local Impeccable / agent developer state & cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.taste-skill/
+.agent/
+
+# Local transfer archives & legacy HTML snapshots
+*.zip
+YersolidStudio-Gemini-Transfer-Pack/
+Yersolid Studio v2 · Preview.html
+yersolid-studio-preview.html
+
+# Editor & OS artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
