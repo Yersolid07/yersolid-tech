@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   fallback: ReactNode;
@@ -16,8 +16,9 @@ export class WebGLErrorBoundary extends Component<Props, State> {
     return { hasError: true };
   }
 
-  componentDidCatch() {
+  componentDidCatch(error: Error, info: ErrorInfo) {
     // Fallback renders cleanly when WebGL context is unavailable
+    console.error('3D scene failed, showing the fallback instead', error, info.componentStack);
   }
 
   render() {
@@ -28,13 +29,13 @@ export class WebGLErrorBoundary extends Component<Props, State> {
   }
 }
 
+let webglSupport: boolean | null = null;
+
+/** Checked once per page: browsers cap how many WebGL contexts can exist. */
 export function isWebGLAvailable(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    return Boolean(ctx);
-  } catch {
-    return false;
-  }
+  if (webglSupport !== null) return webglSupport;
+  const ctx = document.createElement('canvas').getContext('webgl2');
+  webglSupport = Boolean(ctx);
+  ctx?.getExtension('WEBGL_lose_context')?.loseContext();
+  return webglSupport;
 }

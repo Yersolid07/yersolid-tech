@@ -3,7 +3,7 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
 export function StudioPostFXInner({ vignette = true }: { vignette?: boolean }) {
   if (vignette) {
     return (
-      <EffectComposer multisampling={0}>
+      <EffectComposer multisampling={4}>
         <Bloom
           mipmapBlur
           luminanceThreshold={0.94}
@@ -16,7 +16,7 @@ export function StudioPostFXInner({ vignette = true }: { vignette?: boolean }) {
   }
 
   return (
-    <EffectComposer multisampling={0}>
+    <EffectComposer multisampling={4}>
       <Bloom
         mipmapBlur
         luminanceThreshold={0.95}

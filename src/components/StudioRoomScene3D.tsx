@@ -1,16 +1,14 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { RoundedBox, useTexture } from '@react-three/drei';
+import { useTexture } from '@react-three/drei';
+import { RoundedBox } from './RoundedBox';
 import { easing } from 'maath';
 import * as THREE from 'three';
-import {
-  COPY,
-  LICENSE_MATRIX_ROWS,
-  PRODUCTS,
-  type Lang,
-  type LicenseTier,
-} from '../data/content';
-import type { StudioCameraPose } from '../data/studioPose';
+import type { Theme } from '../context/ThemeContext';
+import { imageUrl } from '../data/catalog';
+import { COPY, LICENSE_MATRIX_ROWS, LICENSE_TIERS, type TierId } from '../data/copy';
+import { PRODUCTS, VAULT_SLUG, type Lang } from '../data/products';
+import { evaluateStudioPose, frameForViewport, type StudioCameraPose } from '../data/studioPose';
 import { StudioEnvironment, StudioPostFX } from './StudioStage3D';
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
@@ -124,12 +122,12 @@ function makeJournalCoverTexture(maxAniso: number) {
   ctx.fillStyle = 'rgba(255,244,216,0.45)';
   ctx.fillRect(398, 0, 3, 704);
   ctx.fillStyle = '#6E5A38';
-  ctx.font = '700 32px Georgia, serif';
+  ctx.font = '700 43px "Bricolage Grotesque", sans-serif';
   ctx.fillText('YERSOLID', 48, 108);
   ctx.fillText('STUDIO', 48, 148);
   ctx.fillStyle = '#998258';
   ctx.font = '600 16px sans-serif';
-  ctx.fillText('CANVA JOURNALS VAULT', 48, 636);
+  ctx.fillText('Canva Journals Vault', 48, 636);
   const tex = new THREE.CanvasTexture(c);
   configureTexture(tex, maxAniso);
   return tex;
@@ -248,7 +246,7 @@ function fitText(
 function paintLicenseLedger(
   canvas: HTMLCanvasElement,
   lang: Lang,
-  activeTier: LicenseTier['id']
+  activeTier: TierId
 ) {
   const ctx = canvas.getContext('2d')!;
   const dict = COPY[lang];
@@ -259,7 +257,7 @@ function paintLicenseLedger(
   ctx.lineWidth = 3.5;
   ctx.strokeRect(28, 28, 1344, 924);
 
-  const tierOrder: LicenseTier['id'][] = ['personal', 'commercial', 'plr'];
+  const tierOrder = LICENSE_TIERS.map((tier) => tier.id);
   const activeIdx = tierOrder.indexOf(activeTier);
   const colCenters = [886, 1068, 1250];
   if (activeIdx >= 0) {
@@ -268,15 +266,14 @@ function paintLicenseLedger(
   }
 
   ctx.fillStyle = '#12100C';
-  ctx.font = '700 68px Georgia, serif';
+  ctx.font = '700 68px "Bricolage Grotesque", sans-serif';
   ctx.fillText(dict.studioRoom.ledgerTitle, 64, 118);
 
-  const colNames =
-    lang === 'id' ? ['PERSONAL', 'KOMERSIAL', 'PLR / MRR'] : ['PERSONAL', 'COMMERCIAL', 'PLR / MRR'];
+  const colNames = LICENSE_TIERS.map((tier) => tier.name[lang]);
   ctx.textAlign = 'center';
   colNames.forEach((label, idx) => {
     ctx.fillStyle = idx === activeIdx ? '#61410C' : '#4E4332';
-    ctx.font = '700 26px sans-serif';
+    ctx.font = '700 33px Figtree, sans-serif';
     ctx.fillText(label, colCenters[idx], 198);
   });
   ctx.textAlign = 'left';
@@ -292,10 +289,10 @@ function paintLicenseLedger(
     const y = 324 + idx * 98;
     const cap = row.capability[lang];
     ctx.fillStyle = '#14120E';
-    fitText(ctx, cap, 710, 33, 'sans-serif', '600');
+    fitText(ctx, cap, 730, 42, 'Figtree, sans-serif', '600');
     ctx.fillText(cap, 64, y);
 
-    const vals = [row.personal, row.commercial, row.plr];
+    const vals = [row.personal, row.commercial, row.vault];
     vals.forEach((ok, colIdx) => {
       const cx = colCenters[colIdx];
       if (ok) {
@@ -343,14 +340,13 @@ function paintBrassPlaque(canvas: HTMLCanvasElement, label: string, active: bool
 
   ctx.fillStyle = '#1B1306';
   ctx.textAlign = 'center';
-  fitText(ctx, label.toUpperCase(), 210, 32, 'sans-serif', '700');
-  ctx.fillText(label.toUpperCase(), 128, 76);
+  fitText(ctx, label, 210, 38, '"Bricolage Grotesque", sans-serif', '700');
+  ctx.fillText(label, 128, 77);
   ctx.textAlign = 'left';
 }
 
 function paintFaqCard(
   canvas: HTMLCanvasElement,
-  index: number,
   question: string,
   paperHex: string,
   active: boolean,
@@ -369,13 +365,9 @@ function paintFaqCard(
   ctx.arc(192, 30, 10, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#57462B';
-  ctx.font = '700 22px sans-serif';
-  ctx.fillText(`0${index + 1}`, 28, 60);
-
   // Balanced wrapping with guaranteed clearance above bottom hint
   ctx.fillStyle = '#12100C';
-  ctx.font = '700 28px Georgia, serif';
+  ctx.font = '700 32px "Bricolage Grotesque", sans-serif';
   const words = question.split(' ');
   const lines: string[] = [];
   let line = '';
@@ -390,27 +382,25 @@ function paintFaqCard(
   }
   if (line) lines.push(line);
 
-  const lineHeight = lines.length >= 5 ? 36 : 40;
-  let y = 108;
+  const lineHeight = lines.length >= 5 ? 44 : 50;
+  let y = 96;
   lines.slice(0, 5).forEach((l) => {
     ctx.fillText(l, 28, y);
     y += lineHeight;
   });
 
   ctx.fillStyle = '#6B5020';
-  ctx.font = '700 20px sans-serif';
+  ctx.font = '600 25px Figtree, sans-serif';
   ctx.fillText(tapHint, 28, 348);
 }
 
-// ---------- Deduplicated Cached Studio Image Textures ----------
+// ---------- Cached Studio Image Textures ----------
 
-const STUDIO_TEXTURE_URLS = Array.from(
-  new Set([
-    '/assets/previews/notion-dashboard.jpg',
-    '/assets/previews/finance-dashboard.jpg',
-    ...PRODUCTS.map((p) => p.cover),
-  ])
-);
+const NOTION_SCREEN = '/assets/img/notion-dashboard-800.webp';
+const FINANCE_SCREEN = '/assets/img/finance-dashboard-480.webp';
+const STORYBOOK_COVER = '/assets/img/kids-science-storybooks-480.webp';
+
+const WALL_SUITES = PRODUCTS.filter((p) => p.inVault);
 
 function TexturedPlane({
   url,
@@ -450,8 +440,6 @@ function TexturedPlane({
     </mesh>
   );
 }
-
-STUDIO_TEXTURE_URLS.forEach((url) => useTexture.preload(url));
 
 // ---------- Deterministic Bookcase Volumes ----------
 
@@ -496,37 +484,67 @@ const FAQ_PIN_LAYOUT: { pos: [number, number, number]; rotZ: number; paper: stri
 
 // ---------- Inner 3D Room Scene ----------
 
-interface StudioRoomInnerProps {
-  poseRef: MutableRefObject<StudioCameraPose>;
-  pointerRef: MutableRefObject<{ x: number; y: number }>;
-  reducedMotion: boolean;
-  lang: Lang;
-  selectedLicense: LicenseTier['id'];
-  selectedFaq: number | null;
-  onSelectProduct: (slug: string) => void;
-  onSelectLicense: (tier: LicenseTier['id']) => void;
-  onSelectFaq: (idx: number) => void;
-  onHoverInteractive: (hovering: boolean) => void;
-}
-
 function StudioRoomInner({
-  poseRef,
+  progressRef,
   pointerRef,
   reducedMotion,
   lang,
+  theme,
+  visibleSlugs,
+  highlightedSlug,
+  panelSide,
   selectedLicense,
   selectedFaq,
   onSelectProduct,
   onSelectLicense,
   onSelectFaq,
   onHoverInteractive,
-}: StudioRoomInnerProps) {
-  const { camera, gl } = useThree();
+}: StudioRoomScene3DProps) {
+  const { camera, gl, invalidate } = useThree();
+  const day = theme === 'day';
+  const shiftX = useRef<number | null>(null);
+  const smoothP = useRef(progressRef.current);
+  const poseRef = useRef<StudioCameraPose>(evaluateStudioPose(progressRef.current));
+  const lastCamera = useRef(new THREE.Matrix4());
+  const [cardsReady, setCardsReady] = useState(false);
+  const [fontsReady, setFontsReady] = useState(false);
+
+  // Scrolling and the pointer move the camera; nothing is drawn while the room is still.
+  useEffect(() => {
+    const wake = () => invalidate();
+    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('pointermove', wake, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', wake);
+      window.removeEventListener('pointermove', wake);
+    };
+  }, [invalidate]);
+
+  // The drawer is below the first view, so its covers wait until the desk is up.
+  useEffect(() => {
+    const id = window.setTimeout(() => setCardsReady(true), 900);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    document.fonts
+      .load('700 32px "Bricolage Grotesque"')
+      .then(() => {
+        if (alive) setFontsReady(true);
+      })
+      .catch((reason: unknown) => console.error('Studio lettering font failed to load', reason));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const maxAniso = useMemo(() => Math.min(8, gl.capabilities.getMaxAnisotropy()), [gl]);
 
   const drawerRef = useRef<THREE.Group>(null);
   const cardRefs = useRef<(THREE.Group | null)[]>([]);
   const cardHoverState = useRef<number[]>(PRODUCTS.map(() => 0));
+  const cardSlot = useRef<number[]>(PRODUCTS.map((_, i) => i));
+  const cardShown = useRef<number[]>(PRODUCTS.map(() => 1));
   const faqRefs = useRef<(THREE.Group | null)[]>([]);
   const deskHoverRefs = useRef<Record<string, THREE.Group | null>>({});
 
@@ -537,17 +555,17 @@ function StudioRoomInner({
   // Calibrated tactile studio surfaces + 1024px HD wall medallion
   const staticTextures = useMemo(() => {
     return {
-      wall: makeNoiseTexture(256, 256, [22, 30, 46], 12, 11, maxAniso),
-      floor: makeWoodTexture(512, 512, '#3B2B20', '#241912', 9, maxAniso, 14),
-      walnutTop: makeWoodTexture(512, 256, '#594230', '#36261A', 3, maxAniso, 0),
-      walnutDark: makeWoodTexture(256, 256, '#412F22', '#261A11', 6, maxAniso, 0),
+      wall: makeNoiseTexture(256, 256, day ? [196, 208, 221] : [22, 30, 46], 12, 11, maxAniso),
+      floor: makeWoodTexture(512, 512, day ? '#8F6F4E' : '#3B2B20', day ? '#76583C' : '#241912', 9, maxAniso, 14),
+      walnutTop: makeWoodTexture(512, 256, day ? '#94683F' : '#594230', day ? '#74502F' : '#36261A', 3, maxAniso, 0),
+      walnutDark: makeWoodTexture(256, 256, day ? '#7A5636' : '#412F22', day ? '#5C3F27' : '#261A11', 6, maxAniso, 0),
       leatherMat: makeNoiseTexture(128, 128, [18, 22, 32], 9, 4, maxAniso),
       feltLiner: makeNoiseTexture(128, 128, [18, 28, 52], 10, 8, maxAniso),
       slateBoard: makeNoiseTexture(128, 128, [36, 44, 62], 16, 2, maxAniso),
       journalCover: makeJournalCoverTexture(maxAniso),
       hdMonogram: makeHdMonogramTexture(maxAniso),
     };
-  }, [maxAniso]);
+  }, [maxAniso, day]);
 
   // Dynamic bilingual HD canvases (1400x980 Ledger + 3 Brass Plaques + 6 FAQ Notes)
   const dynamicTextures = useMemo(() => {
@@ -575,30 +593,31 @@ function StudioRoomInner({
   useEffect(() => {
     return () => {
       Object.values(staticTextures).forEach((t) => t.dispose());
+    };
+  }, [staticTextures]);
+
+  useEffect(() => {
+    return () => {
       dynamicTextures.ledgerTex.dispose();
       dynamicTextures.plaqueTex.forEach((t) => t.dispose());
       dynamicTextures.faqTex.forEach((t) => t.dispose());
     };
-  }, [staticTextures, dynamicTextures]);
+  }, [dynamicTextures]);
 
   useEffect(() => {
     paintLicenseLedger(dynamicTextures.ledgerCanvas, lang, selectedLicense);
     dynamicTextures.ledgerTex.needsUpdate = true;
 
-    const tierLabels =
-      lang === 'id' ? ['Personal', 'Komersial', 'PLR / MRR'] : ['Personal', 'Commercial', 'PLR / MRR'];
-    const tierIds: LicenseTier['id'][] = ['personal', 'commercial', 'plr'];
-    tierLabels.forEach((label, idx) => {
-      paintBrassPlaque(dynamicTextures.plaqueCanvases[idx], label, selectedLicense === tierIds[idx]);
+    LICENSE_TIERS.forEach((tier, idx) => {
+      paintBrassPlaque(dynamicTextures.plaqueCanvases[idx], tier.name[lang], selectedLicense === tier.id);
       dynamicTextures.plaqueTex[idx].needsUpdate = true;
     });
 
     const faqItems = COPY[lang].faq.items.slice(0, 6);
-    const tapHint = lang === 'id' ? 'Klik untuk baca ->' : 'Click to read ->';
+    const tapHint = COPY[lang].studioRoom.tapNote;
     faqItems.forEach((item, idx) => {
       paintFaqCard(
         dynamicTextures.faqCanvases[idx],
-        idx,
         item.q,
         FAQ_PIN_LAYOUT[idx].paper,
         selectedFaq === idx,
@@ -606,39 +625,44 @@ function StudioRoomInner({
       );
       dynamicTextures.faqTex[idx].needsUpdate = true;
     });
-  }, [lang, selectedLicense, selectedFaq, dynamicTextures]);
+    invalidate();
+  }, [lang, selectedLicense, selectedFaq, dynamicTextures, fontsReady, invalidate]);
 
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
   const smoothPointer = useRef({ x: 0, y: 0 });
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
-    const pose = poseRef.current;
+    // Frame-rate independent easing towards the scroll position.
+    const follow = reducedMotion ? 1 : 1 - Math.exp(-9 * delta);
+    smoothP.current += (progressRef.current - smoothP.current) * follow;
+    const pose = evaluateStudioPose(smoothP.current);
+    poseRef.current = pose;
 
     const pTargetX = reducedMotion ? 0 : pointerRef.current.x;
     const pTargetY = reducedMotion ? 0 : pointerRef.current.y;
     smoothPointer.current.x += (pTargetX - smoothPointer.current.x) * Math.min(1, delta * 5);
     smoothPointer.current.y += (pTargetY - smoothPointer.current.y) * Math.min(1, delta * 5);
 
-    const breathe = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.9) * 0.002;
-    const px = pose.pos[0];
-    const py = pose.pos[1] + breathe;
-    const pz = pose.pos[2];
-
+    const [px, py, pz] = pose.pos;
     const yawRad = THREE.MathUtils.degToRad(pose.yaw + smoothPointer.current.x * 2.0);
     const pitchRad = THREE.MathUtils.degToRad(pose.pitch - smoothPointer.current.y * 1.1);
 
     const persp = camera as THREE.PerspectiveCamera;
-    if (Math.abs(persp.fov - pose.fov) > 0.02) {
-      persp.fov = pose.fov;
-      persp.updateProjectionMatrix();
-    }
+    const { width, height } = state.size;
+    const framing = frameForViewport(pose, width, height, panelSide);
+    const slide = shiftX.current === null || reducedMotion ? 1 : 1 - Math.exp(-10 * delta);
+    const fromX = shiftX.current ?? 0;
+    shiftX.current = fromX + (framing.shiftX - fromX) * slide;
+    const sliding = Math.abs(framing.shiftX - shiftX.current) > 0.3;
+    persp.fov = framing.fov;
+    persp.setViewOffset(width, height, -shiftX.current, -framing.shiftY, width, height);
 
-    camera.position.set(px, py, pz);
+    camera.position.set(px - Math.sin(yawRad) * framing.back, py, pz + Math.cos(yawRad) * framing.back);
     lookTarget.set(
-      px + Math.sin(yawRad) * Math.cos(pitchRad),
-      py + Math.sin(pitchRad),
-      pz - Math.cos(yawRad) * Math.cos(pitchRad)
+      camera.position.x + Math.sin(yawRad) * Math.cos(pitchRad),
+      camera.position.y + Math.sin(pitchRad),
+      camera.position.z - Math.cos(yawRad) * Math.cos(pitchRad)
     );
     camera.lookAt(lookTarget);
 
@@ -646,20 +670,34 @@ function StudioRoomInner({
       drawerRef.current.position.z = 0.44 * pose.drawer;
     }
 
+    const ease = Math.min(1, delta * 10);
+    let cardsMoving = false;
     PRODUCTS.forEach((product, idx) => {
       const grp = cardRefs.current[idx];
       if (!grp) return;
-      const isHov = hoveredCard === product.slug && pose.drawer > 0.4 ? 1 : 0;
-      const cur =
-        cardHoverState.current[idx] +
-        (isHov - cardHoverState.current[idx]) * Math.min(1, delta * 11);
-      cardHoverState.current[idx] = cur;
+      const slot = visibleSlugs.indexOf(product.slug);
+      const shown = slot >= 0 ? 1 : 0;
+      const lifted = (hoveredCard === product.slug || highlightedSlug === product.slug) && pose.drawer > 0.4 ? 1 : 0;
+
+      const before = cardSlot.current[idx] + cardShown.current[idx] + cardHoverState.current[idx];
+      if (shown) cardSlot.current[idx] += (slot - cardSlot.current[idx]) * ease;
+      cardShown.current[idx] += (shown - cardShown.current[idx]) * ease;
+      cardHoverState.current[idx] += (lifted - cardHoverState.current[idx]) * ease;
+      const after = cardSlot.current[idx] + cardShown.current[idx] + cardHoverState.current[idx];
+      if (Math.abs(after - before) > 1e-4) cardsMoving = true;
+
+      const at = cardSlot.current[idx];
+      const up = cardShown.current[idx];
+      const lift = cardHoverState.current[idx];
+      grp.visible = up > 0.02;
+      // Cards that do not match the filter sink back behind the drawer front.
       grp.position.set(
         0,
-        0.555 + 0.062 * pose.rise + idx * (0.007 + 0.031 * pose.rise) + 0.036 * cur,
-        -0.11 - idx * (0.028 + 0.024 * pose.rise) + 0.05 * cur
+        0.6 + up * (0.018 + 0.03 * pose.rise + at * (0.004 + 0.012 * pose.rise)) + 0.06 * lift,
+        -0.1 - at * (0.026 + 0.022 * pose.rise)
       );
-      grp.rotation.set(-0.24 + cur * 0.08, -0.22 * pose.rise, 0);
+      grp.scale.setScalar(0.6 + 0.4 * up);
+      grp.rotation.set(-0.24 + lift * 0.08, -0.16 * pose.rise, 0);
     });
 
     Object.entries(deskHoverRefs.current).forEach(([key, grp]) => {
@@ -672,7 +710,18 @@ function StudioRoomInner({
       if (!grp) return;
       const targetZ = selectedFaq === idx ? 0.066 : hoveredFaq === idx ? 0.046 : 0.028;
       easing.damp(grp.position, 'z', targetZ, 0.14, delta);
+      if (Math.abs(grp.position.z - targetZ) > 1e-4) cardsMoving = true;
     });
+
+    camera.updateMatrixWorld();
+    const cameraMoved = camera.matrixWorld.elements.some(
+      (value, i) => Math.abs(value - lastCamera.current.elements[i]) > 1e-5
+    );
+    lastCamera.current.copy(camera.matrixWorld);
+    const deskMoving = Object.entries(deskHoverRefs.current).some(
+      ([key, grp]) => grp && Math.abs(grp.position.y - (hoveredDesk === key ? 0.018 : 0)) > 1e-4
+    );
+    if (cardsMoving || sliding || cameraMoved || deskMoving) invalidate();
   });
 
   const handleOver = (e: ThreeEvent<PointerEvent>, onEnter: () => void) => {
@@ -700,15 +749,15 @@ function StudioRoomInner({
         </mesh>
         <mesh position={[-3.4, 1.7, -1]} rotation={[0, Math.PI / 2, 0]}>
           <planeGeometry args={[9, 3.4]} />
-          <meshStandardMaterial map={staticTextures.wall} color="#C4CCE0" roughness={0.86} />
+          <meshStandardMaterial map={staticTextures.wall} color={day ? '#E6ECF4' : '#C4CCE0'} roughness={0.86} />
         </mesh>
         <mesh position={[3.4, 1.7, -1]} rotation={[0, -Math.PI / 2, 0]}>
           <planeGeometry args={[9, 3.4]} />
-          <meshStandardMaterial map={staticTextures.wall} color="#C4CCE0" roughness={0.86} />
+          <meshStandardMaterial map={staticTextures.wall} color={day ? '#E6ECF4' : '#C4CCE0'} roughness={0.86} />
         </mesh>
         <mesh position={[0, 3.4, -1.2]} rotation={[Math.PI / 2, 0, 0]}>
           <planeGeometry args={[9, 9]} />
-          <meshStandardMaterial color="#141A28" roughness={0.92} />
+          <meshStandardMaterial color={day ? '#DDE5EE' : '#141A28'} roughness={0.92} />
         </mesh>
         <mesh position={[0, 0.06, -3.38]}>
           <boxGeometry args={[6.8, 0.12, 0.04]} />
@@ -767,6 +816,50 @@ function StudioRoomInner({
             />
           </mesh>
         </group>
+
+        {/* The four suites inside the Vault, framed beside the monogram */}
+        {WALL_SUITES.map((suite, i) => {
+          const x = i < 2 ? -0.96 : 0.96;
+          const y = i % 2 === 0 ? 1.9 : 1.55;
+          return (
+            <group
+              key={suite.slug}
+              position={[x, y, -3.37]}
+              onPointerOver={(e) => handleOver(e, () => undefined)}
+              onPointerOut={() => handleOut(() => undefined)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectProduct(suite.slug);
+              }}
+            >
+              <RoundedBox args={[0.5, 0.29, 0.03]} radius={0.006}>
+                <meshStandardMaterial color="#C49C53" metalness={0.8} roughness={0.3} />
+              </RoundedBox>
+              <Suspense fallback={null}>
+                {cardsReady && (
+                  <TexturedPlane
+                    url={imageUrl(suite.gallery[0], 480)}
+                    args={[0.47, 0.262]}
+                    position={[0, 0, 0.0165]}
+                    emissiveIntensity={0.34}
+                  />
+                )}
+              </Suspense>
+            </group>
+          );
+        })}
+        <mesh
+          position={[0, 1.72, -3.29]}
+          onPointerOver={(e) => handleOver(e, () => undefined)}
+          onPointerOut={() => handleOut(() => undefined)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectProduct(VAULT_SLUG);
+          }}
+        >
+          <planeGeometry args={[1.22, 0.78]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
 
         <mesh position={[0, 2.28, -3.28]}>
           <boxGeometry args={[0.92, 0.026, 0.075]} />
@@ -832,7 +925,7 @@ function StudioRoomInner({
           </mesh>
           <mesh position={[0.75, 0.45, -0.83]}>
             <boxGeometry args={[0.62, 0.5, 0.02]} />
-            <meshStandardMaterial color="#181C24" roughness={0.8} />
+            <meshStandardMaterial color="#0B0908" roughness={0.9} />
           </mesh>
           <mesh position={[0.75, 0.21, -0.43]}>
             <boxGeometry args={[0.62, 0.02, 0.82]} />
@@ -843,6 +936,14 @@ function StudioRoomInner({
             <meshStandardMaterial map={staticTextures.walnutDark} roughness={0.58} />
           </mesh>
         </group>
+
+        {/* Closed lower drawer, so the cabinet is not hollow when the top one slides out */}
+        <RoundedBox args={[0.6, 0.285, 0.03]} radius={0.006} position={[0.75, 0.365, -0.012]}>
+          <meshStandardMaterial map={staticTextures.walnutTop} roughness={0.5} />
+        </RoundedBox>
+        <RoundedBox args={[0.16, 0.014, 0.018]} radius={0.004} position={[0.75, 0.44, 0.014]}>
+          <meshStandardMaterial color="#D6B16B" metalness={0.9} roughness={0.22} />
+        </RoundedBox>
 
         {/* Animated Sliding Product Drawer (Scene 1) */}
         <group ref={drawerRef} position={[0.75, 0, 0]}>
@@ -875,9 +976,11 @@ function StudioRoomInner({
             <meshStandardMaterial map={staticTextures.walnutDark} roughness={0.58} />
           </mesh>
 
-          {/* 7 Interactive Rising Product Suite Cards */}
-          {PRODUCTS.slice(0, 7).map((product, idx) => {
-            const isHovered = hoveredCard === product.slug;
+          {/* Every product has a card in the drawer */}
+          {PRODUCTS.map((product, idx) => {
+            const isHovered = hoveredCard === product.slug || highlightedSlug === product.slug;
+            const cover = product.gallery[0];
+            const coverHeight = Math.min(0.149, 0.266 / (cover.width / cover.height));
             return (
               <group
                 key={product.slug}
@@ -903,13 +1006,14 @@ function StudioRoomInner({
                   />
                 </RoundedBox>
                 <Suspense fallback={null}>
-                  <TexturedPlane
-                    url={product.cover}
-                    args={[0.266, 0.146]}
-                    position={[0, 0, 0.0048]}
-                    color={product.coming ? '#A4ACBC' : '#FFFFFF'}
-                    emissiveIntensity={isHovered ? 0.46 : 0.26}
-                  />
+                  {cardsReady && (
+                    <TexturedPlane
+                      url={imageUrl(cover, 480)}
+                      args={[(coverHeight * cover.width) / cover.height, coverHeight]}
+                      position={[0, 0, 0.0048]}
+                      emissiveIntensity={isHovered ? 0.5 : 0.32}
+                    />
+                  )}
                 </Suspense>
               </group>
             );
@@ -942,12 +1046,12 @@ function StudioRoomInner({
               metalness={0.7}
               roughness={0.28}
               emissive={hoveredDesk === 'monitor' ? '#D6B16B' : '#000000'}
-              emissiveIntensity={hoveredDesk === 'monitor' ? 0.16 : 0}
+              emissiveIntensity={hoveredDesk === 'monitor' ? 0.3 : 0}
             />
           </RoundedBox>
           <Suspense fallback={null}>
             <TexturedPlane
-              url="/assets/previews/notion-dashboard.jpg"
+              url={NOTION_SCREEN}
               args={[0.635, 0.365]}
               position={[0, 1.12, -0.704]}
               emissiveColor="#FFF9EE"
@@ -970,7 +1074,7 @@ function StudioRoomInner({
           }}
         >
           <group position={[0.48, 0.76, -0.28]} rotation={[0, -0.24, 0]}>
-            <RoundedBox args={[0.29, 0.013, 0.205]} radius={0.005}>
+            <RoundedBox args={[0.29, 0.013, 0.172]} radius={0.005}>
               <meshStandardMaterial
                 color="#161C28"
                 metalness={0.76}
@@ -981,8 +1085,8 @@ function StudioRoomInner({
             </RoundedBox>
             <Suspense fallback={null}>
               <TexturedPlane
-                url="/assets/previews/finance-dashboard.jpg"
-                args={[0.266, 0.182]}
+                url={FINANCE_SCREEN}
+                args={[0.27, 0.152]}
                 position={[0, 0.0072, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}
                 emissiveColor="#FFF8EA"
@@ -1042,13 +1146,13 @@ function StudioRoomInner({
           }}
         >
           <group position={[-0.06, 0.765, -0.25]} rotation={[0, -0.07, 0]}>
-            <RoundedBox args={[0.27, 0.024, 0.19]} radius={0.004}>
+            <RoundedBox args={[0.27, 0.024, 0.16]} radius={0.004}>
               <meshStandardMaterial color="#C8A25B" metalness={0.45} roughness={0.42} />
             </RoundedBox>
             <Suspense fallback={null}>
               <TexturedPlane
-                url="/assets/covers/kids-science-storybooks.jpg"
-                args={[0.256, 0.176]}
+                url={STORYBOOK_COVER}
+                args={[0.256, 0.143]}
                 position={[0, 0.0128, 0]}
                 rotation={[-Math.PI / 2, 0, 0]}
                 emissiveIntensity={hoveredDesk === 'book' ? 0.36 : 0.18}
@@ -1137,7 +1241,7 @@ function StudioRoomInner({
           </mesh>
         </group>
 
-        {(['personal', 'commercial', 'plr'] as const).map((tierId, idx) => {
+        {LICENSE_TIERS.map(({ id: tierId }, idx) => {
           const px = -0.21 + idx * 0.21;
           const active = selectedLicense === tierId;
           return (
@@ -1239,56 +1343,56 @@ function StudioRoomInner({
 }
 
 export interface StudioRoomScene3DProps {
-  poseRef: MutableRefObject<StudioCameraPose>;
+  /** Scroll progress through the room, 0 to 1. */
+  progressRef: MutableRefObject<number>;
   pointerRef: MutableRefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
   lang: Lang;
-  selectedLicense: LicenseTier['id'];
+  theme: Theme;
+  /** Drawer order after filtering; other cards sink into the drawer. */
+  visibleSlugs: string[];
+  highlightedSlug: string | null;
+  panelSide: 'left' | 'right';
+  selectedLicense: TierId;
   selectedFaq: number | null;
   onSelectProduct: (slug: string) => void;
-  onSelectLicense: (tier: LicenseTier['id']) => void;
+  onSelectLicense: (tier: TierId) => void;
   onSelectFaq: (idx: number) => void;
   onHoverInteractive: (hovering: boolean) => void;
 }
 
 export function StudioRoomScene3D(props: StudioRoomScene3DProps) {
-  const [tabVisible, setTabVisible] = useState(true);
-  const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
-
-  useEffect(() => {
-    const onVisibility = () => setTabVisible(!document.hidden);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
+  const isCompactViewport = window.innerWidth < 768;
+  const day = props.theme === 'day';
+  const sky = day ? '#D5DEE8' : '#07090F';
+  const lamp = day ? 0.35 : 1;
 
   return (
-    <div className="h-full w-full">
-      <Canvas
-        dpr={isCompactViewport ? [1, 1.35] : [1, 1.75]}
-        frameloop={tabVisible ? 'always' : 'demand'}
-        camera={{ position: [0, 1.18, 0.96], fov: 54, near: 0.05, far: 24 }}
-        gl={{
-          antialias: true,
-          powerPreference: 'high-performance',
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.22,
-        }}
-      >
-        <color attach="background" args={['#07090F']} />
-        <fog attach="fog" args={['#07090F', 5.4, 12.6]} />
+    <Canvas
+      dpr={isCompactViewport ? [1, 1.35] : [1, 1.75]}
+      frameloop="demand"
+      camera={{ position: [0, 1.18, 0.96], fov: 54, near: 0.05, far: 24 }}
+      gl={{
+        antialias: true,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.22,
+      }}
+    >
+      <color attach="background" args={[sky]} />
+      <fog attach="fog" args={[sky, 5.4, 12.6]} />
 
-        <hemisphereLight args={['#94B2DF', '#322419', 0.72]} />
-        <ambientLight intensity={0.34} color="#DCE6F8" />
-        <directionalLight position={[-2.2, 3.8, 2.2]} intensity={0.78} color="#DCE8FF" />
-        <pointLight position={[0.92, 1.12, -0.46]} color="#FFD08E" intensity={4.6} distance={5.6} decay={1.6} />
-        <pointLight position={[0, 2.18, -2.85]} color="#FFE0AE" intensity={3.8} distance={6.4} decay={1.5} />
-        <pointLight position={[-1.45, 1.62, 0.45]} color="#FFE4BD" intensity={1.35} distance={3.8} decay={1.6} />
-        <pointLight position={[1.38, 1.62, 0.45]} color="#FFE4BD" intensity={1.3} distance={3.8} decay={1.6} />
+      <hemisphereLight args={[day ? '#F2F7FF' : '#94B2DF', day ? '#A08A74' : '#322419', day ? 1.5 : 0.72]} />
+      <ambientLight intensity={day ? 0.7 : 0.34} color="#DCE6F8" />
+      <directionalLight position={[-2.2, 3.8, 2.2]} intensity={day ? 1.5 : 0.78} color="#DCE8FF" />
+      <pointLight position={[0.92, 1.12, -0.46]} color="#FFD08E" intensity={4.6 * lamp} distance={5.6} decay={1.6} />
+      <pointLight position={[0, 2.18, -2.85]} color="#FFE0AE" intensity={3.8 * lamp} distance={6.4} decay={1.5} />
+      <pointLight position={[-1.45, 1.62, 0.45]} color="#FFE4BD" intensity={1.35 * lamp} distance={3.8} decay={1.6} />
+      <pointLight position={[1.38, 1.62, 0.45]} color="#FFE4BD" intensity={1.3 * lamp} distance={3.8} decay={1.6} />
 
-        <StudioEnvironment />
-        <StudioRoomInner {...props} />
-        <StudioPostFX enabled={!props.reducedMotion} vignette />
-      </Canvas>
-    </div>
+      <StudioEnvironment />
+      <StudioRoomInner {...props} />
+      <StudioPostFX enabled={!props.reducedMotion} vignette={!day} />
+    </Canvas>
   );
 }

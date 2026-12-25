@@ -1,15 +1,15 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, RoundedBox, useTexture } from '@react-three/drei';
+import { ContactShadows, useTexture } from '@react-three/drei';
+import { RoundedBox } from './RoundedBox';
 import { easing } from 'maath';
 import * as THREE from 'three';
-import type { DeskArtifact } from '../data/content';
+import { useTheme } from '../context/ThemeContext';
+import type { DeskArtifact } from '../data/copy';
 import { StudioEnvironment, StudioPostFX } from './StudioStage3D';
 
 interface CommandDeckScene3DProps {
-  selectedId: DeskArtifact['id'] | null;
   onSelect: (id: DeskArtifact['id']) => void;
-  active: boolean;
   reducedMotion: boolean;
 }
 
@@ -23,12 +23,10 @@ interface OrbitState {
 
 function StudioDeskWorld({
   orbitRef,
-  selectedId,
   onSelect,
   reducedMotion,
 }: {
   orbitRef: MutableRefObject<OrbitState>;
-  selectedId: DeskArtifact['id'] | null;
   onSelect: (id: DeskArtifact['id']) => void;
   reducedMotion: boolean;
 }) {
@@ -38,12 +36,15 @@ function StudioDeskWorld({
   const journalRef = useRef<THREE.Group>(null);
   const bookRef = useRef<THREE.Group>(null);
   const lookAtTarget = useRef(new THREE.Vector3(0, 0.34, 0));
-  const { invalidate } = useThree();
+  const lastCamera = useRef(new THREE.Vector3());
+  const lastLift = useRef([0, 0, 0, 0]);
+  const invalidate = useThree((state) => state.invalidate);
+  const day = useTheme().theme === 'day';
 
   const [notionTex, financeTex, kidsTex] = useTexture([
-    '/assets/previews/notion-dashboard.jpg',
-    '/assets/previews/finance-dashboard.jpg',
-    '/assets/covers/kids-science-storybooks.jpg',
+    '/assets/img/notion-dashboard-800.webp',
+    '/assets/img/finance-dashboard-480.webp',
+    '/assets/img/kids-science-storybooks-480.webp',
   ]);
 
   useEffect(() => {
@@ -57,12 +58,8 @@ function StudioDeskWorld({
     return () => cancelAnimationFrame(id);
   }, [notionTex, financeTex, kidsTex, invalidate]);
 
-  const selectionRingGeo = useMemo(() => new THREE.RingGeometry(0.68, 0.73, 48), []);
-  useEffect(() => () => selectionRingGeo.dispose(), [selectionRingGeo]);
-
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
     const orb = orbitRef.current;
 
     // Weighty physical inertia after dragging the 3D desk
@@ -74,43 +71,10 @@ function StudioDeskWorld({
       orb.vPitch *= friction;
     }
 
-    // Gentle living studio drift when untouched & unselected
-    const idleSweep = !selectedId && !reducedMotion && !orb.dragging ? Math.sin(t * 0.28) * 0.08 : 0;
-
-    let targetAngle = orb.angle + idleSweep;
-    let targetRadius = 7.05;
-    let targetCamY = 2.0 + orb.pitch * 3.5;
-    const desiredLook: [number, number, number] = [0, 0.34, 0];
-
-    if (selectedId === 'monitor') {
-      targetAngle = 0.02;
-      targetRadius = 4.9;
-      targetCamY = 2.02;
-      desiredLook[0] = 0;
-      desiredLook[1] = 0.84;
-      desiredLook[2] = -0.85;
-    } else if (selectedId === 'tablet') {
-      targetAngle = -0.5;
-      targetRadius = 5.05;
-      targetCamY = 2.7;
-      desiredLook[0] = -1.65;
-      desiredLook[1] = 0.24;
-      desiredLook[2] = 0.45;
-    } else if (selectedId === 'journal') {
-      targetAngle = 0.56;
-      targetRadius = 5.0;
-      targetCamY = 2.75;
-      desiredLook[0] = 1.65;
-      desiredLook[1] = 0.2;
-      desiredLook[2] = 0.25;
-    } else if (selectedId === 'book') {
-      targetAngle = 0.1;
-      targetRadius = 4.95;
-      targetCamY = 2.7;
-      desiredLook[0] = 0.12;
-      desiredLook[1] = 0.2;
-      desiredLook[2] = 0.82;
-    }
+    const targetAngle = orb.angle;
+    const targetRadius = 7.7;
+    const targetCamY = 2.0 + orb.pitch * 3.5;
+    const desiredLook: [number, number, number] = [0, 0.22, 0];
 
     const desiredX = Math.sin(targetAngle) * targetRadius;
     const desiredZ = Math.cos(targetAngle) * targetRadius;
@@ -121,7 +85,6 @@ function StudioDeskWorld({
 
     const targetLift = (id: DeskArtifact['id'], base: number) => {
       if (reducedMotion) return base;
-      if (selectedId === id) return base + 0.2;
       if (hovered === id) return base + 0.14;
       return base;
     };
@@ -130,7 +93,7 @@ function StudioDeskWorld({
       easing.damp(monitorRef.current.position, 'y', targetLift('monitor', 0.12), 0.18, dt);
     }
     if (tabletRef.current) {
-      easing.damp(tabletRef.current.position, 'y', targetLift('tablet', 0.18), 0.18, dt);
+      easing.damp(tabletRef.current.position, 'y', targetLift('tablet', 0.29), 0.18, dt);
     }
     if (journalRef.current) {
       easing.damp(journalRef.current.position, 'y', targetLift('journal', 0.18), 0.18, dt);
@@ -138,6 +101,16 @@ function StudioDeskWorld({
     if (bookRef.current) {
       easing.damp(bookRef.current.position, 'y', targetLift('book', 0.16), 0.18, dt);
     }
+
+    const cameraMoved = state.camera.position.distanceToSquared(lastCamera.current) > 1e-9;
+    lastCamera.current.copy(state.camera.position);
+    const lifting = [monitorRef, tabletRef, journalRef, bookRef].some((ref, i) => {
+      const y = ref.current?.position.y ?? 0;
+      const moved = Math.abs(y - lastLift.current[i]) > 1e-5;
+      lastLift.current[i] = y;
+      return moved;
+    });
+    if (orb.dragging || cameraMoved || lifting) invalidate();
   });
 
   const setCursor = (over: boolean) => {
@@ -150,7 +123,7 @@ function StudioDeskWorld({
     <group position={[0, -0.38, 0]}>
       {/* Dark Architectural Walnut Desk Surface */}
       <RoundedBox args={[6.8, 0.2, 4.0]} radius={0.09} smoothness={4} position={[0, 0, 0]}>
-        <meshStandardMaterial color="#1A1512" roughness={0.48} metalness={0.2} />
+        <meshStandardMaterial color={day ? '#7A5638' : '#3A281B'} roughness={0.48} metalness={0.1} />
       </RoundedBox>
       {/* Brushed-Brass Perimeter Inlay */}
       <RoundedBox args={[6.84, 0.036, 4.04]} radius={0.018} smoothness={2} position={[0, 0.07, 0]}>
@@ -233,24 +206,24 @@ function StudioDeskWorld({
         <RoundedBox args={[0.22, 0.7, 0.065]} radius={0.02} position={[0, 0.38, -0.06]}>
           <meshStandardMaterial color="#282F3D" metalness={0.86} roughness={0.24} />
         </RoundedBox>
-        <RoundedBox args={[3.04, 1.66, 0.085]} radius={0.065} smoothness={4} position={[0, 1.2, 0.02]}>
+        <RoundedBox args={[3.04, 1.79, 0.085]} radius={0.065} smoothness={4} position={[0, 1.2, 0.02]}>
           <meshStandardMaterial
-            color={hovered === 'monitor' || selectedId === 'monitor' ? '#D6B16B' : '#1E2431'}
-            emissive={selectedId === 'monitor' ? '#8C6A2E' : '#000000'}
-            emissiveIntensity={selectedId === 'monitor' ? 0.35 : 0}
+            color={hovered === 'monitor' ? '#D6B16B' : '#1E2431'}
+            emissive={hovered === 'monitor' ? '#8C6A2E' : '#000000'}
+            emissiveIntensity={hovered === 'monitor' ? 0.35 : 0}
             metalness={0.86}
             roughness={0.22}
           />
         </RoundedBox>
         <mesh position={[0, 1.2, 0.066]}>
-          <planeGeometry args={[2.86, 1.5]} />
-          <meshStandardMaterial map={notionTex} roughness={0.2} metalness={0.05} />
+          <planeGeometry args={[2.86, 1.61]} />
+          <meshBasicMaterial map={notionTex} toneMapped={false} />
         </mesh>
         <mesh position={[0, 1.2, 0.069]}>
-          <planeGeometry args={[2.86, 1.5]} />
+          <planeGeometry args={[2.86, 1.61]} />
           <meshPhysicalMaterial
             transparent
-            opacity={0.07}
+            opacity={0.035}
             roughness={0.05}
             clearcoat={1}
             clearcoatRoughness={0.06}
@@ -262,7 +235,7 @@ function StudioDeskWorld({
       {/* 2. PRO TABLET — Finance Sheets Suite */}
       <group
         ref={tabletRef}
-        position={[-1.98, 0.18, 0.58]}
+        position={[-1.98, 0.29, 0.58]}
         rotation={[-Math.PI / 2 + 0.24, 0.06, 0.24]}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -278,18 +251,18 @@ function StudioDeskWorld({
           onSelect('tablet');
         }}
       >
-        <RoundedBox args={[1.82, 1.22, 0.068]} radius={0.055} smoothness={4}>
+        <RoundedBox args={[1.82, 1.1, 0.068]} radius={0.055} smoothness={4}>
           <meshStandardMaterial
-            color={hovered === 'tablet' || selectedId === 'tablet' ? '#E5C07B' : '#252C3A'}
-            emissive={selectedId === 'tablet' ? '#8C6A2E' : '#000000'}
-            emissiveIntensity={selectedId === 'tablet' ? 0.35 : 0}
+            color={hovered === 'tablet' ? '#E5C07B' : '#252C3A'}
+            emissive={hovered === 'tablet' ? '#8C6A2E' : '#000000'}
+            emissiveIntensity={hovered === 'tablet' ? 0.35 : 0}
             metalness={0.88}
             roughness={0.2}
           />
         </RoundedBox>
         <mesh position={[0, 0, 0.037]}>
-          <planeGeometry args={[1.68, 1.08]} />
-          <meshStandardMaterial map={financeTex} roughness={0.22} metalness={0.05} />
+          <planeGeometry args={[1.68, 0.945]} />
+          <meshBasicMaterial map={financeTex} toneMapped={false} />
         </mesh>
         <mesh position={[0, -0.68, 0.01]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.022, 0.022, 1.15, 16]} />
@@ -321,7 +294,7 @@ function StudioDeskWorld({
         </RoundedBox>
         <RoundedBox args={[1.24, 0.024, 1.64]} radius={0.012} smoothness={2} position={[0, 0.074, 0]}>
           <meshStandardMaterial
-            color={hovered === 'journal' || selectedId === 'journal' ? '#F4EBDA' : '#E2D6BE'}
+            color={hovered === 'journal' ? '#F4EBDA' : '#E2D6BE'}
             roughness={0.72}
             metalness={0.04}
           />
@@ -365,66 +338,38 @@ function StudioDeskWorld({
           onSelect('book');
         }}
       >
-        <RoundedBox args={[1.5, 0.12, 1.02]} radius={0.01} smoothness={2} position={[0.02, 0, 0]}>
+        <RoundedBox args={[1.5, 0.12, 0.85]} radius={0.01} smoothness={2} position={[0.02, 0, 0]}>
           <meshStandardMaterial color="#F2EBD9" roughness={0.88} metalness={0.02} />
         </RoundedBox>
-        <RoundedBox args={[1.58, 0.16, 1.08]} radius={0.032} smoothness={3}>
+        <RoundedBox args={[1.58, 0.16, 0.91]} radius={0.032} smoothness={3}>
           <meshStandardMaterial
-            color={hovered === 'book' || selectedId === 'book' ? '#E5C07B' : '#9B7C44'}
-            emissive={selectedId === 'book' ? '#8C6A2E' : '#000000'}
-            emissiveIntensity={selectedId === 'book' ? 0.3 : 0}
+            color={hovered === 'book' ? '#E5C07B' : '#9B7C44'}
+            emissive={hovered === 'book' ? '#8C6A2E' : '#000000'}
+            emissiveIntensity={hovered === 'book' ? 0.3 : 0}
             metalness={0.68}
             roughness={0.3}
           />
         </RoundedBox>
         <mesh position={[0.04, 0.083, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.42, 0.96]} />
+          <planeGeometry args={[1.42, 0.793]} />
           <meshStandardMaterial map={kidsTex} roughness={0.34} metalness={0.04} />
         </mesh>
       </group>
 
-      {selectedId && (
-        <mesh
-          geometry={selectionRingGeo}
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={
-            selectedId === 'monitor'
-              ? [0, 0.125, -0.95]
-              : selectedId === 'tablet'
-                ? [-1.98, 0.125, 0.58]
-                : selectedId === 'journal'
-                  ? [2.02, 0.125, 0.36]
-                  : [0.12, 0.125, 0.96]
-          }
-          scale={selectedId === 'monitor' ? 1.55 : 1.15}
-        >
-          <meshStandardMaterial
-            color="#EED4A0"
-            emissive="#D6B16B"
-            emissiveIntensity={1.2}
-            transparent
-            opacity={0.7}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-
       <ContactShadows
         position={[0, 0.106, 0]}
-        opacity={0.58}
-        scale={7.8}
-        blur={2.0}
+        opacity={day ? 0.4 : 0.58}
+        scale={13}
+        blur={1.5}
         far={2.6}
-        color="#030407"
+        color={day ? '#2A2018' : '#030407'}
       />
     </group>
   );
 }
 
 export function CommandDeckScene3D({
-  selectedId,
   onSelect,
-  active,
   reducedMotion,
 }: CommandDeckScene3DProps) {
   const orbitRef = useRef<OrbitState>({
@@ -434,6 +379,9 @@ export function CommandDeckScene3D({
     vPitch: 0,
     dragging: false,
   });
+  const invalidateRef = useRef<() => void>(() => undefined);
+  const dragged = useRef(false);
+  const day = useTheme().theme === 'day';
   const lastPtr = useRef<{ x: number; y: number } | null>(null);
 
   const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -443,6 +391,7 @@ export function CommandDeckScene3D({
       className="h-full w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
       onPointerDown={(e) => {
         lastPtr.current = { x: e.clientX, y: e.clientY };
+        dragged.current = false;
         orbitRef.current.dragging = true;
         orbitRef.current.vAngle = 0;
         orbitRef.current.vPitch = 0;
@@ -452,6 +401,7 @@ export function CommandDeckScene3D({
         if (!last) return;
         const dx = e.clientX - last.x;
         const dy = e.clientY - last.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) dragged.current = true;
         const stepAngle = -dx * 0.0068;
         const stepPitch = dy * 0.0038;
         orbitRef.current.angle += stepAngle;
@@ -459,6 +409,7 @@ export function CommandDeckScene3D({
         orbitRef.current.vAngle = stepAngle * 0.78;
         orbitRef.current.vPitch = stepPitch * 0.78;
         lastPtr.current = { x: e.clientX, y: e.clientY };
+        invalidateRef.current();
       }}
       onPointerUp={() => {
         lastPtr.current = null;
@@ -472,7 +423,10 @@ export function CommandDeckScene3D({
       <Canvas
         dpr={isCompactViewport ? [1, 1.35] : [1, 1.75]}
         camera={{ position: [-2.35, 3.8, 6.6], fov: 35 }}
-        frameloop={active ? 'always' : 'demand'}
+        frameloop="demand"
+        onCreated={(state) => {
+          invalidateRef.current = state.invalidate;
+        }}
         gl={{
           antialias: true,
           alpha: true,
@@ -481,8 +435,8 @@ export function CommandDeckScene3D({
           toneMappingExposure: 1.08,
         }}
       >
-        <ambientLight intensity={0.44} />
-        <directionalLight position={[5, 8.5, 5]} intensity={1.75} color="#FFF3DC" />
+        <ambientLight intensity={day ? 1.1 : 0.44} />
+        <directionalLight position={[5, 8.5, 5]} intensity={day ? 2.6 : 1.75} color={day ? '#F4F8FF' : '#FFF3DC'} />
         <directionalLight position={[-6, 4.5, -4]} intensity={0.78} color="#8BAAD6" />
         <pointLight position={[0, 2.8, 1.4]} intensity={0.85} color="#D6B16B" />
 
@@ -491,8 +445,10 @@ export function CommandDeckScene3D({
         <Suspense fallback={null}>
           <StudioDeskWorld
             orbitRef={orbitRef}
-            selectedId={selectedId}
-            onSelect={onSelect}
+            onSelect={(id) => {
+              // Letting go of a drag over an object must not open it.
+              if (!dragged.current) onSelect(id);
+            }}
             reducedMotion={reducedMotion}
           />
         </Suspense>
