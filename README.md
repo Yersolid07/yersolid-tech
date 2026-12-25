@@ -121,7 +121,7 @@ Every capability available on the Classic storefront is accessible directly insi
 
 ## Local Development & Commands
 
-**Prerequisites:** Node.js `20+` (or `22+` LTS) and npm.
+**Prerequisites:** Node.js `20+` and npm. `npm test` runs TypeScript directly, so it needs Node.js `22.18+`.
 
 ```bash
 # 1. Install dependencies
