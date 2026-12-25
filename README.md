@@ -1,6 +1,6 @@
 # Yersolid Studio
 
-Production React + TypeScript + Three.js storefront and interactive 3D architectural studio room for **Yersolid Studio** (`https://yersolid.web.id`), built with full **English (`EN`)** and **Bahasa Indonesia (`ID`)** localization, optical liquid-glass chrome, SVG refractive X-Ray inspection, and an instant **Studio / Classic** view switcher.
+Production React + TypeScript + Three.js storefront and interactive 3D architectural studio room for **Yersolid Studio** (`https://shop.yersolid.web.id`), built with full **English (`EN`)** and **Bahasa Indonesia (`ID`)** localization, optical liquid-glass chrome, SVG refractive X-Ray inspection, and an instant **Studio / Classic** view switcher.
 
 ---
 
