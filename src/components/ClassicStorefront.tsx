@@ -3,7 +3,6 @@ import { Hero } from './Hero';
 import { CollectionSection } from './CollectionSection';
 import { StudioProofStrip } from './StudioProofStrip';
 import { CommandDeck } from './CommandDeck';
-import { XRaySection } from './XRaySection';
 import { ValueCompareSection } from './ValueCompareSection';
 import { LicenseSection } from './LicenseSection';
 import { FaqSection } from './FaqSection';
@@ -21,7 +20,6 @@ export function ClassicStorefront() {
         <CollectionSection />
         <StudioProofStrip />
         <CommandDeck />
-        <XRaySection />
         <ValueCompareSection />
         <LicenseSection />
         <FaqSection />

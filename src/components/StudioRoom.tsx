@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
 import { useViewMode } from '../context/ViewModeContext';
 import {
-  DESK_ARTIFACTS,
   LICENSE_MATRIX_ROWS,
   LICENSE_TIERS,
   PRODUCTS,
@@ -21,8 +20,7 @@ import {
 } from '../data/studioPose';
 import { useDialogFocusTrap, usePrefersReducedMotion } from '../hooks/useScrollProgress';
 import { isWebGLAvailable, WebGLErrorBoundary } from './WebGLErrorBoundary';
-import { XRayInteractive, type XRayTab } from './XRayInteractive';
-import { CheckGlyph, CloseGlyph, ExternalGlyph, InspectLensGlyph, MinusGlyph } from './Icons';
+import { CheckGlyph, CloseGlyph, ExternalGlyph, MinusGlyph } from './Icons';
 
 const StudioRoomScene3D = lazy(() =>
   import('./StudioRoomScene3D').then((m) => ({ default: m.StudioRoomScene3D }))
@@ -36,13 +34,6 @@ const SHORT_PRODUCT_LABELS: Record<string, string> = {
   'kids-science-storybooks': 'Storybooks',
   'creator-starter-pack': 'Free Starter',
   'ai-prompt-systems': 'AI Prompts',
-};
-
-const XRAY_TAB_FOR_SLUG: Record<string, XRayTab> = {
-  'ai-prompt-systems': 'prompts',
-  'finance-sheets-suite': 'sheets',
-  'notion-life-os': 'notion',
-  'all-access-mega-vault': 'notion',
 };
 
 export function StudioRoom() {
@@ -76,7 +67,6 @@ export function StudioRoom() {
   const [selectedFaq, setSelectedFaq] = useState<number | null>(null);
 
   // Full Classic-parity modals inside Studio Mode
-  const [xrayModalTab, setXrayModalTab] = useState<XRayTab | null>(null);
   const [showValueModal, setShowValueModal] = useState(false);
   const [showMatrixModal, setShowMatrixModal] = useState(false);
 
@@ -102,12 +92,11 @@ export function StudioRoom() {
   }, []);
 
   const closeOverlayModal = useCallback(() => {
-    setXrayModalTab(null);
     setShowValueModal(false);
     setShowMatrixModal(false);
   }, []);
 
-  const hasSecondaryModal = Boolean(xrayModalTab || showValueModal || showMatrixModal);
+  const hasSecondaryModal = Boolean(showValueModal || showMatrixModal);
 
   useDialogFocusTrap(Boolean(selectedProduct) && !hasSecondaryModal, inspectorRef, closeProduct);
   useDialogFocusTrap(hasSecondaryModal, overlayModalRef, closeOverlayModal);
@@ -167,13 +156,18 @@ export function StudioRoom() {
           targetPRef.current = Math.min(1, Math.max(0, -rect.top / scrollable));
         }
       }
-      const factor = locked || reducedMotion ? 1 : 0.14;
+      const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+        || window.innerWidth < 640;
+      const factor = locked || reducedMotion || isTouch ? 1 : 0.14;
       smoothPRef.current += (targetPRef.current - smoothPRef.current) * factor;
       const nextPose = evaluateStudioPose(smoothPRef.current);
       poseRef.current = nextPose;
-      if (nextPose.scene !== sceneIndexRef.current) {
-        sceneIndexRef.current = nextPose.scene;
-        setActiveScene(nextPose.scene);
+      // On touch, drive the HUD from the raw scroll target so headline + panels
+      // switch in the same frame the finger scrolls (no damped lag).
+      const hudPose = isTouch ? evaluateStudioPose(targetPRef.current) : nextPose;
+      if (hudPose.scene !== sceneIndexRef.current) {
+        sceneIndexRef.current = hudPose.scene;
+        setActiveScene(hudPose.scene);
       }
     };
     rafId = requestAnimationFrame(tick);
@@ -235,7 +229,6 @@ export function StudioRoom() {
 
   const handleOpenProduct = useCallback((slug: string) => {
     setSelectedFaq(null);
-    setXrayModalTab(null);
     setShowValueModal(false);
     setShowMatrixModal(false);
     setSelectedProductSlug(slug);
@@ -245,13 +238,6 @@ export function StudioRoom() {
   const handleSelectFaq = useCallback((idx: number) => {
     setSelectedProductSlug(null);
     setSelectedFaq((cur) => (cur === idx ? null : idx));
-  }, []);
-
-  const openXray = useCallback((tab: XRayTab = 'prompts') => {
-    setSelectedProductSlug(null);
-    setShowValueModal(false);
-    setShowMatrixModal(false);
-    setXrayModalTab(tab);
   }, []);
 
   const faqItems = t.faq.items.slice(0, 6);
@@ -363,7 +349,7 @@ export function StudioRoom() {
               </span>
             </button>
 
-            {/* Right Controls: Studio | Classic + X-Ray + EN | ID + Vault */}
+            {/* Right Controls: Studio | Classic + EN | ID + Vault */}
             <div className="flex items-center gap-1.5 sm:gap-2.5">
               <div
                 className="liquid-glass-subtle relative inline-flex items-center rounded-xl p-1"
@@ -396,16 +382,6 @@ export function StudioRoom() {
                   );
                 })}
               </div>
-
-              {/* Desktop Quick X-Ray Button */}
-              <button
-                type="button"
-                onClick={() => openXray('prompts')}
-                className="liquid-glass-subtle btn-press hidden min-h-[42px] items-center gap-1.5 rounded-xl px-3.5 text-[12.5px] font-semibold text-gold-bright hover:border-gold/55 lg:inline-flex"
-              >
-                <InspectLensGlyph size={14} />
-                <span>{t.studioRoom.xrayBtn}</span>
-              </button>
 
               {/* Mobile Compact Language Toggle */}
               <button
@@ -526,81 +502,28 @@ export function StudioRoom() {
         <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2.5 sm:inset-x-7 sm:bottom-7 sm:flex-row sm:items-end sm:justify-between sm:pr-10">
           {/* Bottom-Left Chapter Headline & Cue */}
           <div className="max-w-[440px]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`${lang}-${activeScene}`}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <h1 className="font-editorial text-[clamp(30px,5.2vw,62px)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ivory drop-shadow-[0_6px_24px_rgba(0,0,0,0.72)]">
-                  {t.studioRoom.scenes[activeScene]}
-                </h1>
-                <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-ivory/80 sm:mt-2 sm:text-[13.5px]">
-                  {t.studioRoom.hints[activeScene]}
+            <div key={`${lang}-${activeScene}`}>
+              <h1 className="font-editorial text-[clamp(34px,5.2vw,62px)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ivory drop-shadow-[0_6px_24px_rgba(0,0,0,0.72)]">
+                {t.studioRoom.scenes[activeScene]}
+              </h1>
+              <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-ivory/80 sm:mt-2 sm:text-[13.5px]">
+                {t.studioRoom.hints[activeScene]}
+              </p>
+              {activeScene === 0 && (
+                <p className="mt-1 text-[11.5px] font-medium text-gold-bright/90">
+                  {t.studioRoom.proofMini}
                 </p>
-                {activeScene === 0 && (
-                  <p className="mt-1 hidden text-[11.5px] font-medium text-gold-bright/90 sm:block">
-                    {t.studioRoom.proofMini}
-                  </p>
-                )}
-              </motion.div>
-            </AnimatePresence>
+              )}
+            </div>
           </div>
 
           {/* Bottom-Right Contextual Assist Panels (Full Classic Feature Parity) */}
           <div className="pointer-events-auto w-full sm:w-auto sm:max-w-[590px]">
-            <AnimatePresence mode="wait" initial={false}>
-              {/* Scene 0 (Desk): Accessible 4 Desk Artifacts + Free Starter + Optical X-Ray */}
-              {activeScene === 0 && !selectedProduct && (
-                <motion.div
-                  key="desk-assist"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="liquid-glass rounded-2xl p-2 sm:p-2.5"
-                  aria-label={t.studioRoom.deskQuickLabel}
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {DESK_ARTIFACTS.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleOpenProduct(item.productSlug)}
-                        className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-[12px] font-semibold text-ivory/90 transition-colors hover:border-gold/50 hover:bg-white/[0.09] sm:px-3"
-                      >
-                        <span>{SHORT_PRODUCT_LABELS[item.productSlug] ?? item.name}</span>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenProduct('creator-starter-pack')}
-                      className="btn-press inline-flex min-h-[38px] items-center rounded-xl border border-mint/40 bg-mint/14 px-2.5 text-[12px] font-semibold text-mint hover:bg-mint hover:text-[#072116] sm:px-3"
-                    >
-                      {SHORT_PRODUCT_LABELS['creator-starter-pack']}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openXray('prompts')}
-                      className="btn-press inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-gold/45 bg-gold/16 px-2.5 text-[12px] font-semibold text-gold-bright hover:bg-gold hover:text-[#140F05] sm:px-3"
-                    >
-                      <InspectLensGlyph size={13} />
-                      <span>{t.studioRoom.xrayBtn}</span>
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
+            <div>
               {/* Scene 1 (Drawer): Full Category Filter + 7 Suite Pills + Honest Code Empty State */}
               {activeScene === 1 && !selectedProduct && (
-                <motion.div
+                <div
                   key="drawer-assist"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="liquid-glass rounded-2xl p-2.5 sm:p-3"
                   aria-label={t.studioRoom.drawerQuickLabel}
                 >
@@ -658,17 +581,13 @@ export function StudioRoom() {
                       </button>
                     </div>
                   )}
-                </motion.div>
+                </div>
               )}
 
               {/* Scene 2 (License): Synchronized 3-Tier Switcher + Full 6-Row Matrix Modal Trigger */}
               {activeScene === 2 && !selectedProduct && (
-                <motion.div
+                <div
                   key="license-assist"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="liquid-glass w-full rounded-2xl p-3.5 sm:w-[400px] sm:p-4"
                 >
                   <div
@@ -735,17 +654,13 @@ export function StudioRoom() {
                       {t.studioRoom.fullMatrixBtn}
                     </button>
                   </div>
-                </motion.div>
+                </div>
               )}
 
               {/* Scene 3 (FAQ): All 6 Clickable Pinned FAQ Pills + Answer Card + Email */}
               {activeScene === 3 && !selectedProduct && (
-                <motion.div
+                <div
                   key="faq-assist"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="liquid-glass w-full rounded-2xl p-3.5 sm:w-[440px] sm:p-4"
                 >
                   <div
@@ -803,17 +718,13 @@ export function StudioRoom() {
                       </a>
                     </div>
                   )}
-                </motion.div>
+                </div>
               )}
 
-              {/* Scene 4 (Wall): Studio Colophon + $145->$55 Value & Standards Sheet + X-Ray */}
+              {/* Scene 4 (Wall): Studio Colophon + $145->$55 Value & Standards Sheet */}
               {activeScene === 4 && !selectedProduct && (
-                <motion.address
+                <address
                   key="wall-colophon"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                   className="liquid-glass flex flex-wrap items-center gap-x-3.5 gap-y-2 rounded-2xl p-3 text-[12.5px] not-italic sm:gap-x-4 sm:px-5 sm:py-3.5 sm:text-[13px]"
                 >
                   <button
@@ -861,9 +772,9 @@ export function StudioRoom() {
                   >
                     {t.studioRoom.wallClassicCta}
                   </button>
-                </motion.address>
+                </address>
               )}
-            </AnimatePresence>
+            </div>
           </div>
         </div>
 
@@ -878,7 +789,7 @@ export function StudioRoom() {
               initial={{ opacity: 0, y: 18, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.97 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="liquid-glass absolute bottom-3 left-3 right-3 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-3xl p-4 shadow-2xl sm:bottom-7 sm:left-auto sm:right-14 sm:w-[440px] sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
@@ -951,17 +862,6 @@ export function StudioRoom() {
                 ))}
               </ul>
 
-              {XRAY_TAB_FOR_SLUG[selectedProduct.slug] && (
-                <button
-                  type="button"
-                  onClick={() => openXray(XRAY_TAB_FOR_SLUG[selectedProduct.slug])}
-                  className="btn-press mt-3 inline-flex min-h-[38px] w-full items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/12 px-3 text-[12px] font-semibold text-gold-bright hover:bg-gold/22"
-                >
-                  <InspectLensGlyph size={14} />
-                  <span>{t.studioRoom.openXrayInside}</span>
-                </button>
-              )}
-
               <div className="mt-3.5 flex flex-wrap gap-2">
                 {selectedProduct.coming ? (
                   <span className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-dashed border-white/20 px-4 text-[13px] font-semibold text-stone">
@@ -1028,26 +928,22 @@ export function StudioRoom() {
                 role="dialog"
                 aria-modal="true"
                 aria-label={
-                  xrayModalTab
-                    ? t.studioRoom.xrayModalTitle
-                    : showValueModal
-                      ? t.studioRoom.valueModalTitle
-                      : t.license.matrixHeading
+                  showValueModal
+                    ? t.studioRoom.valueModalTitle
+                    : t.license.matrixHeading
                 }
                 initial={{ opacity: 0, y: 16, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.97 }}
-                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
                 className="liquid-glass max-h-[88dvh] w-full max-w-[780px] overflow-y-auto overscroll-contain rounded-3xl p-5 shadow-2xl sm:p-7"
               >
                 <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/10 pb-3.5">
                   <h2 className="font-editorial text-[22px] font-extrabold leading-tight text-ivory sm:text-[26px]">
-                    {xrayModalTab
-                      ? t.studioRoom.xrayModalTitle
-                      : showValueModal
-                        ? t.studioRoom.valueModalTitle
-                        : t.license.matrixHeading}
+                    {showValueModal
+                      ? t.studioRoom.valueModalTitle
+                      : t.license.matrixHeading}
                   </h2>
                   <button
                     type="button"
@@ -1058,16 +954,6 @@ export function StudioRoom() {
                     <CloseGlyph size={15} />
                   </button>
                 </div>
-
-                {/* Modal A: Optical Clear Liquid-Glass X-Ray Inspector */}
-                {xrayModalTab && (
-                  <XRayInteractive
-                    initialTab={xrayModalTab}
-                    compact
-                    filterId="ys-liquid-refract-studio"
-                    pillLayoutId="xray-tab-pill-studio"
-                  />
-                )}
 
                 {/* Modal B: Honest $145 vs $55 Value Compare + 4 Studio Standards */}
                 {showValueModal && (

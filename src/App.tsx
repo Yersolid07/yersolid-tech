@@ -26,7 +26,12 @@ export default function App() {
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (reducedMotion) return;
+    // Mobile/touch uses native scrolling: Lenis smooth-wheel adds a second
+    // damping layer over the 3D room's own camera damping, which makes the
+    // 600vh studio feel heavy and delays scene changes. Native touch is instant.
+    const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+      || window.innerWidth < 640;
+    if (reducedMotion || isTouch) return;
 
     const lenis = new Lenis({
       lerp: mode === 'studio' ? 0.095 : 0.08,

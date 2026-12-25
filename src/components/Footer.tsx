@@ -134,14 +134,6 @@ export function Footer() {
                   </li>
                   <li>
                     <a
-                      href="#xray"
-                      className="inline-flex min-h-[36px] items-center text-[14px] text-stone transition-colors hover:text-ivory"
-                    >
-                      {t.nav.xray}
-                    </a>
-                  </li>
-                  <li>
-                    <a
                       href="#license"
                       className="inline-flex min-h-[36px] items-center text-[14px] text-stone transition-colors hover:text-ivory"
                     >
