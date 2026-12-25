@@ -18,6 +18,19 @@ test('every product page has its own title, address, image and price data', () =
   }
 });
 
+test('link previews on every network show the product, not the shop', () => {
+  const content = (page: string, key: string) =>
+    new RegExp(`<meta\\s+(?:name|property)="${key}"\\s+content="([^"]*)"`).exec(page)?.[1];
+  for (const product of PRODUCTS) {
+    const page = productPage(shell, product);
+    for (const field of ['title', 'description']) {
+      assert.ok(content(page, `og:${field}`));
+      assert.equal(content(page, `twitter:${field}`), content(page, `og:${field}`));
+    }
+    assert.ok(content(page, 'twitter:title')?.includes('| Yersolid Studio'));
+  }
+});
+
 test('text with markup characters cannot break the page', () => {
   const product = findProduct('ai-prompt-trio');
   assert.ok(product);

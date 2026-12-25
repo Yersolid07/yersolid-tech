@@ -77,6 +77,12 @@ export function productPage(html: string, product: ProductItem): string {
     /<meta\s+property="og:description"[^>]*>/,
     `<meta property="og:description" content="${description}" />`
   );
+  page = replaceOnce(page, /<meta\s+name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${title}" />`);
+  page = replaceOnce(
+    page,
+    /<meta\s+name="twitter:description"[^>]*>/,
+    `<meta name="twitter:description" content="${description}" />`
+  );
   page = replaceOnce(page, /<meta\s+property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`);
   page = replaceOnce(page, /<meta\s+property="og:image"[^>]*>/, `<meta property="og:image" content="${image}" />`);
 
