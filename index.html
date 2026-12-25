@@ -3,15 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Yersolid Studio | Digital Workspace Systems, Prompt Packs &amp; Storybooks</title>
+    <title>Yersolid Studio | Templates, Storybooks and AI Prompt Books</title>
     <meta
       name="description"
-      content="Notion, Canva and Sheets workspaces and kids storybooks, ready to use. AI prompt systems and launch kits coming soon. Lifetime updates, PLR and MRR options."
+      content="Notion, spreadsheet and Canva templates, illustrated science storybooks and AI prompt books. Buy once on Gumroad and download right away. Free packs included."
     />
     <meta name="theme-color" content="#07090F" />
+    <script>
+      // Applied before first paint so a saved day theme never flashes dark.
+      try {
+        if (localStorage.getItem('ys-theme') === 'day') {
+          document.documentElement.dataset.theme = 'day';
+          document.querySelector('meta[name="theme-color"]').content = '#E3E9EF';
+        }
+      } catch (error) {
+        console.warn('Saved theme is not readable', error);
+      }
+    </script>
     <meta name="robots" content="index, follow" />
     <meta name="p:domain_verify" content="d7be8206da020fa859df334a8401a3f7" />
-    <link rel="canonical" href="https://shop.yersolid.web.id" />
+    <link rel="canonical" href="https://shop.yersolid.web.id/" />
     <link rel="icon" type="image/jpeg" href="/assets/logo.jpg" />
     <link
       rel="preload"
@@ -30,16 +41,16 @@
     <meta property="og:title" content="Yersolid Studio" />
     <meta
       property="og:description"
-      content="Notion, Canva and Sheets workspaces and kids storybooks, ready to use. AI prompt systems and launch kits coming soon. Lifetime updates, PLR and MRR options."
+      content="Notion, spreadsheet and Canva templates, illustrated science storybooks and AI prompt books. Buy once on Gumroad and download right away. Free packs included."
     />
-    <meta property="og:url" content="https://shop.yersolid.web.id" />
+    <meta property="og:url" content="https://shop.yersolid.web.id/" />
     <meta property="og:image" content="https://shop.yersolid.web.id/assets/covers/all-access-vault.jpg" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Yersolid Studio" />
     <meta
       name="twitter:description"
-      content="Notion, Canva and Sheets workspaces and kids storybooks, ready to use. Lifetime updates, PLR and MRR options."
+      content="Notion, spreadsheet and Canva templates, illustrated science storybooks and AI prompt books. Buy once on Gumroad and download right away. Free packs included."
     />
   </head>
   <body>

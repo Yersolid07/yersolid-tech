@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { COPY, type CopyDictionary, type Lang } from '../data/content';
+import { COPY, type CopyDictionary } from '../data/copy';
+import type { Lang } from '../data/products';
 
 interface LanguageContextValue {
   lang: Lang;

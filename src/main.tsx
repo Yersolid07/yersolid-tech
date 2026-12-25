@@ -1,19 +1,31 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MotionConfig } from 'motion/react';
 import { LanguageProvider } from './context/LanguageContext';
+import { ProductProvider } from './context/ProductContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ViewModeProvider } from './context/ViewModeContext';
 import App from './App';
-import './index.css';
+import './app.css';
+
+// A tab opened before a deploy asks for files that no longer exist. Reload once to get the new ones.
+window.addEventListener('vite:preloadError', (event) => {
+  const key = 'ys-reloaded-at';
+  if (Date.now() - Number(sessionStorage.getItem(key) ?? 0) < 30_000) return;
+  sessionStorage.setItem(key, String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MotionConfig reducedMotion="user">
+    <ThemeProvider>
       <LanguageProvider>
         <ViewModeProvider>
-          <App />
+          <ProductProvider>
+            <App />
+          </ProductProvider>
         </ViewModeProvider>
       </LanguageProvider>
-    </MotionConfig>
+    </ThemeProvider>
   </StrictMode>
 );

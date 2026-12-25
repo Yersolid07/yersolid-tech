@@ -29,7 +29,8 @@ function readInitialMode(): ViewMode {
   } catch {
     // Ignore restricted storage contexts
   }
-  return 'studio';
+  // Phones open the lighter catalog first; larger screens open the 3D studio.
+  return window.matchMedia('(max-width: 767px)').matches ? 'classic' : 'studio';
 }
 
 function readInitialSceneIndex(): number | null {
@@ -71,7 +72,7 @@ export function ViewModeProvider({ children }: { children: ReactNode }) {
       if (next === 'classic') {
         url.searchParams.delete('scene');
       }
-      window.history.replaceState({}, '', url.toString());
+      window.history.replaceState(window.history.state, '', url.toString());
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }, []);
