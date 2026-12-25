@@ -40,7 +40,6 @@ export function Header() {
   const navLinks = [
     { href: '#products', label: t.nav.products },
     { href: '#deck', label: t.nav.deck },
-    { href: '#xray', label: t.nav.xray },
     { href: '#license', label: t.nav.license },
     { href: '#faq', label: t.nav.faq },
   ];
