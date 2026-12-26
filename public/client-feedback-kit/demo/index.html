@@ -146,7 +146,7 @@
       <details><summary>What do I need to set it up?</summary><p>A Google account, and a website where you can paste one line of code.</p></details>
       <details><summary>Will normal visitors see it?</summary><p>No. It only appears for people who open the review link you send.</p></details>
       <details><summary>Is there a monthly fee?</summary><p>No. You pay $29 once, and the notes live in your own Google Sheet.</p></details>
-      <details><summary>What if it doesn't work on my site?</summary><p>Reply to your receipt with the error you see. You can also ask for a refund within 14 days.</p></details>
+      <details><summary>What if it doesn't work on my site?</summary><p>Write to the email address on your receipt and include the error you see. You can also ask for a refund within 14 days.</p></details>
     </div>
   </section>
   <footer>Made by Yersolid Studio. Not affiliated with Google.</footer>
@@ -193,6 +193,18 @@
 </script>
 <script src="../widget/feedback.js" data-endpoint="demo://sheet" data-key="demo" data-project="demo" data-always="true"></script>
 <script>
+  // Keep the visitor's own campaign tags, so a sale is credited to the post that brought them here.
+  (function () {
+    var here = new URLSearchParams(location.search);
+    if (!here.get('utm_source')) return;
+    document.querySelectorAll('[data-buy]').forEach(function (link) {
+      var url = new URL(link.href);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (name) {
+        if (here.get(name)) url.searchParams.set(name, here.get(name)); else url.searchParams.delete(name);
+      });
+      link.href = url.href;
+    });
+  })();
   // The example site takes clicks directly, so the floating "Leave a note" bar would only get in the way here.
   (function () {
     var host = document.querySelector('[data-client-feedback-kit]');

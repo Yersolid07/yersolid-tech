@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buyLabel, checkoutUrl, formatPrice, productPath, slugFromPath } from '../src/data/catalog.ts';
+import { buyLabel, checkoutUrl, demoLink, formatPrice, productPath, slugFromPath } from '../src/data/catalog.ts';
 import { COPY } from '../src/data/copy.ts';
 import { KIT_SLUG, PRODUCTS, findProduct } from '../src/data/products.ts';
 
@@ -33,6 +33,12 @@ test('the campaign a visitor arrived with reaches Gumroad, and nothing else does
     utm_medium: 'social',
     utm_content: 'post-072',
   });
+});
+
+test('the demo link carries the campaign only when there is one', () => {
+  assert.equal(demoLink('/demo/'), '/demo/');
+  assert.equal(demoLink('/demo/', '?lang=id'), '/demo/');
+  assert.equal(demoLink('/demo/', '?utm_source=threads&utm_content=post-072&x=1'), '/demo/?utm_source=threads&utm_content=post-072');
 });
 
 test('product addresses round-trip, and odd paths are ignored', () => {

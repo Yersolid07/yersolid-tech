@@ -26,7 +26,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     hero: {
       title: 'Your client clicks it. You get the note in Google Sheets.',
-      sub: 'Client Feedback Kit adds a review mode to any website you build. No account for your client and no monthly fee.',
+      sub: 'A feedback tool for freelance web designers. Add it to any website you build. No account for your client and no monthly fee.',
       primary: 'Try it as your client',
       secondary: 'See the kit, $29',
     },
@@ -72,7 +72,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     hero: {
       title: 'Klien tinggal klik. Catatannya masuk ke Google Sheets.',
-      sub: 'Client Feedback Kit menambahkan mode review ke situs yang kamu buat. Klien tidak perlu akun, dan tidak ada biaya bulanan.',
+      sub: 'Alat feedback untuk web designer lepas. Pasang di situs yang kamu buat. Klien tidak perlu akun, dan tidak ada biaya bulanan.',
       primary: 'Coba sebagai klien',
       secondary: 'Lihat kit, $29',
     },

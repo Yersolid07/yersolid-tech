@@ -8,17 +8,27 @@ export function formatPrice(price: number, lang: Lang): string {
 const SHOP_TRACKING = { utm_source: 'shop', utm_medium: 'site', utm_campaign: 'kit-launch' };
 const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
+function arrivalTags(search: string): [string, string][] {
+  const arrived = new URLSearchParams(search);
+  if (!arrived.get('utm_source')) return [];
+  return TRACKING_KEYS.flatMap((key): [string, string][] => {
+    const value = arrived.get(key);
+    return value ? [[key, value]] : [];
+  });
+}
+
+/** The demo has its own buy buttons, so it needs the visitor's campaign too. */
+export function demoLink(demoUrl: string, search = ''): string {
+  const tags = new URLSearchParams(arrivalTags(search)).toString();
+  return tags ? `${demoUrl}?${tags}` : demoUrl;
+}
+
 /** Gumroad link that keeps the campaign a visitor arrived with, so a sale is credited to that post. */
 export function checkoutUrl(product: ProductItem, search = ''): string {
-  const arrived = new URLSearchParams(search);
   const url = new URL(product.href);
-  if (arrived.get('utm_source')) {
-    for (const key of TRACKING_KEYS) {
-      const value = arrived.get(key);
-      if (value) url.searchParams.set(key, value);
-    }
-  } else {
-    for (const [key, value] of Object.entries(SHOP_TRACKING)) url.searchParams.set(key, value);
+  const tags = arrivalTags(search);
+  for (const [key, value] of tags.length > 0 ? tags : Object.entries(SHOP_TRACKING)) {
+    url.searchParams.set(key, value);
   }
   return url.toString();
 }

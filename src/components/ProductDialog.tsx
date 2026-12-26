@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useProduct } from '../context/ProductContext';
-import { buyLabel, checkoutUrl, formatPrice, productPath } from '../data/catalog';
+import { buyLabel, checkoutUrl, demoLink, formatPrice, productPath } from '../data/catalog';
 import type { ProductItem } from '../data/products';
 import { Dialog } from './Dialog';
 import { CheckGlyph, ExternalGlyph, LinkGlyph } from './Icons';
@@ -140,7 +140,7 @@ function ProductDetail({ product }: { product: ProductItem }) {
         <p className="hidden text-[14px] text-stone sm:block">{t.product.checkoutNote}</p>
         <div className="flex grow flex-wrap justify-end gap-2.5">
           {product.demoUrl && (
-            <a href={product.demoUrl} className="button button-quiet grow sm:grow-0">
+            <a href={demoLink(product.demoUrl, window.location.search)} className="button button-quiet grow sm:grow-0">
               {t.product.tryDemo}
             </a>
           )}

@@ -106,7 +106,7 @@ export const PRODUCTS: ProductItem[] = [
         { q: 'Will normal visitors see it?', a: 'No, only people who open the review link.' },
         {
           q: "What if I can't get it running?",
-          a: "Reply to your receipt with the error you see. If it can't work on your site, ask for a refund within 14 days.",
+          a: "Write to the email address on your receipt and include the error you see. If it can't work on your site, ask for a refund within 14 days.",
         },
       ],
       id: [
@@ -122,7 +122,7 @@ export const PRODUCTS: ProductItem[] = [
         { q: 'Apakah pengunjung biasa melihatnya?', a: 'Tidak, hanya orang yang membuka link review.' },
         {
           q: 'Bagaimana kalau tidak berhasil dipasang?',
-          a: 'Balas email tanda terimamu dengan pesan error yang muncul. Kalau memang tidak bisa jalan di situsmu, minta refund dalam 14 hari.',
+          a: 'Kirim email ke alamat yang tertera di tanda terima, sertakan pesan error yang muncul. Kalau memang tidak bisa jalan di situsmu, minta refund dalam 14 hari.',
         },
       ],
     },
