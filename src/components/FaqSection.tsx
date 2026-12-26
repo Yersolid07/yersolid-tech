@@ -1,5 +1,5 @@
 import { useLanguage } from '../context/LanguageContext';
-import { STUDIO_EMAIL } from '../data/products';
+import { STUDIO_THREADS_HANDLE, STUDIO_THREADS_URL } from '../data/products';
 import { PlusCrossGlyph } from './Icons';
 
 export function FaqSection() {
@@ -8,11 +8,10 @@ export function FaqSection() {
     <section id="faq" className="section grid gap-8 lg:grid-cols-[0.8fr_1.25fr] lg:gap-14">
       <div>
         <h2 className="section-title">{t.faq.title}</h2>
-        <p className="section-lead">{t.faq.body}</p>
-        <p className="mt-4 text-[15px] text-stone-dim">
-          {t.faq.contactLabel}:{' '}
-          <a href={`mailto:${STUDIO_EMAIL}`} className="text-link">
-            {STUDIO_EMAIL}
+        <p className="section-lead">
+          {t.faq.contactLabel}{' '}
+          <a href={STUDIO_THREADS_URL} target="_blank" rel="noopener noreferrer" className="text-link">
+            @{STUDIO_THREADS_HANDLE}
           </a>
         </p>
       </div>

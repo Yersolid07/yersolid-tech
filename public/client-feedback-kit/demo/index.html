@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo: Client Feedback Kit</title>
+<style>
+  :root { --ink:#17231d; --paper:#f4f6f1; --leaf:#24563c; --line:#cbd3c8; }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:var(--paper); font:17px/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif }
+  .note { background:var(--ink); color:#fff; padding:12px 24px; text-align:center }
+  header, main, footer { max-width:1080px; margin:auto; padding:24px }
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px }
+  header strong { font-size:20px }
+  nav { display:flex; gap:20px } nav a { color:inherit }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:40px 0 64px }
+  h1 { font-size:clamp(36px,6vw,64px); line-height:1.05; margin:0 0 20px; letter-spacing:-.02em; text-wrap:balance }
+  .cta { display:inline-block; background:var(--leaf); color:#fff; padding:13px 20px; border-radius:6px; text-decoration:none; font-weight:600 }
+  svg { width:100%; height:auto; display:block; border-radius:6px }
+  .services { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line) }
+  .services > div { padding:24px 24px 24px 0 }
+  .sheet { margin-top:56px; background:#fff; border:1px solid var(--line); border-radius:6px; overflow:auto }
+  .sheet h2 { font-size:18px; margin:0; padding:14px 16px; border-bottom:1px solid var(--line) }
+  table { width:100%; border-collapse:collapse; font-size:14px } th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { background:#e6ece4 } td select { font:inherit }
+  @media (max-width:720px) { .hero { grid-template-columns:1fr } .services { grid-template-columns:1fr } nav { display:none } }
+</style>
+</head>
+<body>
+<p class="note" style="margin:0">Demo with a made-up business. Notes stay in this browser and are not sent anywhere.</p>
+<header><strong>Fernside Gardens</strong><nav><a href="#work">Our work</a><a href="#prices">Prices</a><a href="#contact">Contact</a></nav></header>
+<main>
+  <section class="hero">
+    <div><h1>Gardens that look after themselves.</h1>
+      <p>We design low-water gardens for small city homes, then plant them in a week.</p>
+      <a class="cta" href="#contact">Book a garden visit</a></div>
+    <svg viewBox="0 0 480 380" role="img" aria-label="Drawing of a garden with a path and trees">
+      <rect width="480" height="380" fill="#dbe7d3"/><circle cx="372" cy="92" r="42" fill="#f1c75b"/>
+      <path d="M0 236q120-70 250-22t230-30v196H0z" fill="#7da36f"/><path d="M0 292q150-54 280-14t200-14v116H0z" fill="#3f7350"/>
+      <path d="M196 380q34-70 8-112t44-52l18 2q-42 28-14 60t10 102z" fill="#efe6d2"/>
+      <g fill="#24563c"><path d="M92 250V150l-34 44 34-84 34 84-34-44"/><rect x="88" y="190" width="8" height="70"/><circle cx="360" cy="222" r="34"/><circle cx="394" cy="244" r="26"/></g>
+    </svg>
+  </section>
+  <section class="services" id="prices">
+    <div><h2>Design</h2><p>A plan, a plant list and a visit. From $450.</p></div>
+    <div><h2>Planting</h2><p>A crew of three for one week. From $2,900.</p></div>
+    <div><h2>Yearly care</h2><p>Four visits a year. From $640.</p></div>
+  </section>
+  <section class="sheet" aria-live="polite"><h2>What you see in Google Sheets</h2>
+    <table><thead><tr><th>Status</th><th>Type</th><th>Note</th><th>From</th><th>Element text</th><th>Screen</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</main>
+<footer id="contact">Client Feedback Kit demo by Yersolid Studio</footer>
+<script>
+  // Stands in for Google Sheets so the demo works without an account.
+  (function () {
+    var realFetch = window.fetch;
+    var rows = document.getElementById('rows');
+    function show(cells) {
+      var tr = document.createElement('tr');
+      cells.forEach(function (text) { var td = document.createElement('td'); td.textContent = text; tr.appendChild(td); });
+      rows.appendChild(tr);
+    }
+    show(['Leave a note and it appears here', '', '', '', '', '']);
+    window.fetch = function (url, options) {
+      if (String(url).indexOf('demo://') !== 0) return realFetch.apply(this, arguments);
+      if (options && options.method === 'POST') {
+        var n = JSON.parse(options.body).note;
+        if (rows.dataset.used !== 'yes') { rows.textContent = ''; rows.dataset.used = 'yes'; }
+        show(['New', n.type, n.comment, n.name, n.element, n.viewport]);
+      }
+      return Promise.resolve({ json: function () { return Promise.resolve({ ok: true, statuses: {} }); } });
+    };
+  })();
+</script>
+<script src="../widget/feedback.js" data-endpoint="demo://sheet" data-key="demo" data-project="demo" data-always="true"></script>
+</body>
+</html>

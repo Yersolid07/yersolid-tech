@@ -3,7 +3,6 @@ import { useProductLink } from '../context/ProductContext';
 import {
   PRODUCTS,
   STORE_URL,
-  STUDIO_EMAIL,
   STUDIO_THREADS_HANDLE,
   STUDIO_THREADS_URL,
 } from '../data/products';
@@ -25,7 +24,7 @@ export function Footer() {
           <h2 id="footer-products" className="text-[15px] font-semibold text-ivory">
             {t.footer.productsHeading}
           </h2>
-          <ul className="mt-2 grid grid-cols-2 gap-x-6">
+          <ul className="mt-2">
             {PRODUCTS.map((p) => (
               <li key={p.slug}>
                 <a {...link(p.slug)} className="footer-link">
@@ -46,11 +45,6 @@ export function Footer() {
             <li>
               <a href={STUDIO_THREADS_URL} target="_blank" rel="noopener noreferrer" className="footer-link">
                 Threads @{STUDIO_THREADS_HANDLE}
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${STUDIO_EMAIL}`} className="footer-link">
-                {STUDIO_EMAIL}
               </a>
             </li>
           </ul>

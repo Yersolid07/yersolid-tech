@@ -5,12 +5,11 @@ interface ProductPictureProps {
   image: ProductImage;
   alt: string;
   sizes: string;
-  eager?: boolean;
   className?: string;
 }
 
 /** Shows the whole cover: product titles sit close to the edge and must not be cropped. */
-export function ProductPicture({ image, alt, sizes, eager = false, className = '' }: ProductPictureProps) {
+export function ProductPicture({ image, alt, sizes, className = '' }: ProductPictureProps) {
   return (
     <img
       src={imageUrl(image, 800)}
@@ -19,7 +18,7 @@ export function ProductPicture({ image, alt, sizes, eager = false, className = '
       alt={alt}
       width={image.width}
       height={image.height}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       decoding="async"
       className={`product-picture ${className}`}
     />

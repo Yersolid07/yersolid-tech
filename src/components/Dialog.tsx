@@ -5,8 +5,7 @@ interface DialogProps {
   label: string;
   closeLabel: string;
   onClose: () => void;
-  /** `side` keeps the 3D room visible next to the panel on wide screens. */
-  placement?: 'center' | 'side' | 'menu';
+  placement?: 'center' | 'menu';
   /** Sits opposite the close button. */
   toolbar?: ReactNode;
   children: ReactNode;

@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { LanguageProvider } from './context/LanguageContext';
 import { ProductProvider } from './context/ProductContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { ViewModeProvider } from './context/ViewModeContext';
 import App from './App';
 import './app.css';
 
@@ -20,11 +19,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <LanguageProvider>
-        <ViewModeProvider>
-          <ProductProvider>
-            <App />
-          </ProductProvider>
-        </ViewModeProvider>
+        <ProductProvider>
+          <App />
+        </ProductProvider>
       </LanguageProvider>
     </ThemeProvider>
   </StrictMode>

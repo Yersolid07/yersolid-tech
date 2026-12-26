@@ -11,17 +11,9 @@ const priceText = (product: ProductItem) => (product.price === 0 ? 'Free' : `$${
 
 export const productUrl = (product: ProductItem) => SITE_URL + productPath(product.slug);
 /** Link previews on several networks still reject WebP, so the original JPEG covers stay in use here. */
-const shareImage = (product: ProductItem) => `${SITE_URL}/assets/covers/${product.gallery[0].id}.jpg`;
+const shareImage = (product: ProductItem) => `${SITE_URL}/assets/covers/${product.cover.id}.jpg`;
 
 function productSchema(product: ProductItem) {
-  const offer = (price: number, name?: string) => ({
-    '@type': 'Offer',
-    ...(name ? { name } : {}),
-    price,
-    priceCurrency: 'USD',
-    availability: 'https://schema.org/InStock',
-    url: productUrl(product),
-  });
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -29,9 +21,13 @@ function productSchema(product: ProductItem) {
     description: product.desc.en,
     image: shareImage(product),
     brand: { '@type': 'Brand', name: 'Yersolid Studio' },
-    offers: product.variants
-      ? product.variants.map((v) => offer(v.price, v.id === 'personal' ? 'Personal license' : 'Commercial license'))
-      : offer(product.price),
+    offers: {
+      '@type': 'Offer',
+      price: product.price,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: productUrl(product),
+    },
   };
 }
 

@@ -33,17 +33,4 @@ function productPages(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), productPages()],
-  build: {
-    chunkSizeWarningLimit: 720,
-    rollupOptions: {
-      output: {
-        // React stays out of the 3D chunks, otherwise the catalog has to download three.js too.
-        manualChunks(id) {
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
-          if (/node_modules\/three\//.test(id)) return 'three';
-          return undefined;
-        },
-      },
-    },
-  },
 });

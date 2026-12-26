@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
-import { useViewMode } from '../context/ViewModeContext';
 import { MoonGlyph, SunGlyph } from './Icons';
 
 interface SegmentedProps<T extends string> {
@@ -12,7 +11,7 @@ interface SegmentedProps<T extends string> {
   className?: string;
 }
 
-export function Segmented<T extends string>({ label, value, options, onChange, className = '' }: SegmentedProps<T>) {
+function Segmented<T extends string>({ label, value, options, onChange, className = '' }: SegmentedProps<T>) {
   const index = Math.max(0, options.findIndex((o) => o.value === value));
   return (
     <div
@@ -33,23 +32,6 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
         </button>
       ))}
     </div>
-  );
-}
-
-export function ViewSwitch({ className }: { className?: string }) {
-  const { t } = useLanguage();
-  const { mode, setMode } = useViewMode();
-  return (
-    <Segmented
-      label={t.nav.viewGroupLabel}
-      value={mode}
-      onChange={setMode}
-      className={className}
-      options={[
-        { value: 'studio', label: t.nav.viewStudio },
-        { value: 'classic', label: t.nav.viewClassic },
-      ]}
-    />
   );
 }
 

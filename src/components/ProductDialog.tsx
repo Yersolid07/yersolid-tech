@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useProduct, useProductLink } from '../context/ProductContext';
-import { useViewMode } from '../context/ViewModeContext';
-import { buyAction, formatPrice, productPath } from '../data/catalog';
-import { VAULT_SLUG, type LicenseId, type ProductItem } from '../data/products';
+import { useProduct } from '../context/ProductContext';
+import { buyLabel, checkoutUrl, formatPrice, productPath } from '../data/catalog';
+import type { ProductItem } from '../data/products';
 import { Dialog } from './Dialog';
 import { CheckGlyph, ExternalGlyph, LinkGlyph } from './Icons';
 import { ProductPicture } from './ProductPicture';
+import { ProductVideo } from './ProductVideo';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -38,94 +38,50 @@ function CopyLinkButton({ slug }: { slug: string }) {
   );
 }
 
-function Gallery({ product }: { product: ProductItem }) {
-  const { t } = useLanguage();
-  const [index, setIndex] = useState(0);
-  const { gallery } = product;
-  const image = gallery[index];
-
-  return (
-    <div
-      onKeyDown={(e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (step === 0 || gallery.length < 2) return;
-        e.preventDefault();
-        setIndex((i) => (i + step + gallery.length) % gallery.length);
-      }}
-    >
-      <ProductPicture
-        key={image.id}
-        image={image}
-        eager
-        sizes="(min-width: 1024px) 560px, 100vw"
-        alt={`${product.name}. ${t.product.imageLabel(index + 1, gallery.length)}`}
-        className="rounded-xl"
-      />
-      <p className="mt-2 min-h-[20px] text-[13px] text-stone-dim">{image.illustration ? t.product.illustration : ''}</p>
-      {gallery.length > 1 && (
-        <div className="mt-2 grid grid-cols-5 gap-2">
-          {gallery.map((thumb, i) => (
-            <button
-              key={thumb.id}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={t.product.imageLabel(i + 1, gallery.length)}
-              aria-current={i === index ? 'true' : undefined}
-              className="thumb"
-            >
-              <ProductPicture image={thumb} alt="" sizes="112px" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function LicensePicker({
-  product,
-  value,
-  onChange,
-}: {
-  product: ProductItem;
-  value: LicenseId;
-  onChange: (next: LicenseId) => void;
-}) {
+function MoreAboutProduct({ product }: { product: ProductItem }) {
   const { lang, t } = useLanguage();
-  if (!product.variants) return null;
-  const names: Record<LicenseId, string> = { personal: 'Personal', commercial: lang === 'id' ? 'Komersial' : 'Commercial' };
-  const hints: Record<LicenseId, string> = { personal: t.product.personalHint, commercial: t.product.commercialHint };
+  const heading = 'mt-7 text-[15px] font-semibold text-ivory';
 
   return (
-    <fieldset className="mt-6">
-      <legend className="text-[15px] font-semibold text-ivory">{t.product.chooseLicense}</legend>
-      <div className="mt-3 grid gap-2">
-        {product.variants.map((variant) => (
-          <label key={variant.id} className="license-option">
-            <input
-              type="radio"
-              name={`license-${product.slug}`}
-              value={variant.id}
-              checked={value === variant.id}
-              onChange={() => onChange(variant.id)}
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ivory">{names[variant.id]}</span>
-              <span className="block text-[14px] leading-snug text-stone">{hints[variant.id]}</span>
-            </span>
-            <span className="text-[18px] font-bold tabular-nums text-ivory">${variant.price}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <>
+      {product.steps && (
+        <>
+          <h3 className={heading}>{t.product.steps}</h3>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-snug text-stone">
+            {product.steps[lang].map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {product.fit && (
+        <>
+          <h3 className={heading}>{t.product.goodFit}</h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-stone">{product.fit.good[lang]}</p>
+          <h3 className="mt-4 text-[15px] font-semibold text-ivory">{t.product.notFit}</h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-stone">{product.fit.bad[lang]}</p>
+        </>
+      )}
+      {product.questions && (
+        <>
+          <h3 className={heading}>{t.product.questions}</h3>
+          <dl className="mt-3 space-y-3 text-[15px] leading-relaxed">
+            {product.questions[lang].map((item) => (
+              <div key={item.q}>
+                <dt className="font-semibold text-ivory">{item.q}</dt>
+                <dd className="text-stone">{item.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {product.note && <p className="mt-6 text-[14px] text-stone-dim">{product.note[lang]}</p>}
+    </>
   );
 }
 
 function ProductDetail({ product }: { product: ProductItem }) {
   const { lang, t } = useLanguage();
-  const link = useProductLink();
-  const [license, setLicense] = useState<LicenseId>('personal');
-  const action = buyAction(product, lang, product.variants ? license : undefined);
   const facts = [
     [t.product.format, product.format[lang]],
     [t.product.needs, product.needs[lang]],
@@ -137,28 +93,24 @@ function ProductDetail({ product }: { product: ProductItem }) {
     <>
       <div className="product-detail">
         <div className="product-detail-media">
-          <Gallery product={product} />
+          {product.video ? (
+            <ProductVideo product={product} />
+          ) : (
+            <ProductPicture
+              image={product.cover}
+              sizes="(min-width: 1024px) 560px, 100vw"
+              alt={product.name}
+              className="rounded-xl"
+            />
+          )}
         </div>
         <div className="product-detail-main">
           <h2 className="display text-[clamp(26px,3vw,36px)]">{product.name}</h2>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[17px] text-stone">
-            {!product.variants && (
-              <span className="text-[22px] font-bold tabular-nums text-ivory">{formatPrice(product.price, lang)}</span>
-            )}
-            {product.comparePrice && <s className="tabular-nums text-stone-dim">${product.comparePrice}</s>}
+            <span className="text-[22px] font-bold tabular-nums text-ivory">{formatPrice(product.price, lang)}</span>
             <span>{product.tagline[lang]}</span>
           </p>
           <p className="mt-4 text-[16px] leading-relaxed text-stone">{product.desc[lang]}</p>
-
-          <LicensePicker product={product} value={license} onChange={setLicense} />
-          {product.inVault && (
-            <p className="mt-3 text-[14px] leading-relaxed text-stone">
-              {t.product.vaultHint}{' '}
-              <a {...link(VAULT_SLUG)} className="text-link">
-                {t.product.vaultLink}
-              </a>
-            </p>
-          )}
 
           <h3 className="mt-7 text-[15px] font-semibold text-ivory">{t.product.inside}</h3>
           <ul className="mt-3 space-y-2.5">
@@ -169,6 +121,7 @@ function ProductDetail({ product }: { product: ProductItem }) {
               </li>
             ))}
           </ul>
+          <MoreAboutProduct product={product} />
         </div>
         <dl className="facts">
           {facts.map(([term, detail]) => (
@@ -182,10 +135,22 @@ function ProductDetail({ product }: { product: ProductItem }) {
 
       <div className="buy-bar">
         <p className="hidden text-[14px] text-stone sm:block">{t.product.checkoutNote}</p>
-        <a href={action.href} target="_blank" rel="noopener noreferrer" className="button button-primary grow sm:grow-0">
-          {action.label}
-          <ExternalGlyph size={15} />
-        </a>
+        <div className="flex grow flex-wrap justify-end gap-2.5">
+          {product.demoUrl && (
+            <a href={product.demoUrl} className="button button-quiet grow sm:grow-0">
+              {t.product.tryDemo}
+            </a>
+          )}
+          <a
+            href={checkoutUrl(product, window.location.search)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button button-primary grow sm:grow-0"
+          >
+            {buyLabel(product, lang)}
+            <ExternalGlyph size={15} />
+          </a>
+        </div>
       </div>
     </>
   );
@@ -193,7 +158,6 @@ function ProductDetail({ product }: { product: ProductItem }) {
 
 export function ProductDialog() {
   const { t } = useLanguage();
-  const { mode } = useViewMode();
   const { product, closeProduct } = useProduct();
   if (!product) return null;
   return (
@@ -201,7 +165,6 @@ export function ProductDialog() {
       label={product.name}
       closeLabel={t.product.close}
       onClose={closeProduct}
-      placement={mode === 'studio' ? 'side' : 'center'}
       toolbar={<CopyLinkButton slug={product.slug} />}
     >
       <ProductDetail key={product.slug} product={product} />

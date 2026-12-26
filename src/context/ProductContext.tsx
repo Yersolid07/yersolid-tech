@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { productPath, slugFromPath } from '../data/catalog';
 import { findProduct, type ProductItem } from '../data/products';
+import { useLanguage } from './LanguageContext';
 
 interface ProductContextValue {
   product: ProductItem | null;
@@ -33,6 +34,7 @@ interface ProductHistoryState {
 const isUnknownPath = (path: string) => path !== '/' && path !== '/index.html';
 
 export function ProductProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
@@ -67,13 +69,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!product) return;
-    const previous = document.title;
-    document.title = `${product.name} | Yersolid Studio`;
-    return () => {
-      document.title = previous.startsWith(product.name) ? 'Yersolid Studio' : previous;
-    };
-  }, [product]);
+    document.title = product ? `${product.name} | Yersolid Studio` : t.pageTitle;
+  }, [product, t]);
 
   const value = useMemo(
     () => ({ product, missing, openProduct, closeProduct }),
