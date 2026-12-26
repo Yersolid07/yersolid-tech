@@ -1,12 +1,271 @@
-{"start":"2026-12-26","everyDays":2,"site":"https://shop.yersolid.web.id",
-"boards":{"website-layouts":"Website Design Layouts","web-design-clients":"Web Design Client Tips"},
-"pins":[
-{"id":"hero-section-layouts","board":"website-layouts","link":"/guides/hero-section-layouts/","title":"6 hero section layouts and when to use each one","desc":"Six website hero section layouts with a drawn example of each: split, centred, full picture, type only, product first and form first. The guide says what each one is good at and what to check on a phone.","alt":"Six small website hero designs in a grid: split, centred, full picture, type only, product first and form first."},
-{"id":"client-questions","date":"2026-12-26","board":"web-design-clients","link":"/guides/client-website-feedback/","title":"3 questions to ask a web design client instead of “what do you think?”","desc":"Asking a client “what do you think?” gets you taste. These three questions get you website feedback you can act on. Save them for your next review round.","alt":"Text on yellow: Don’t ask what do you think. Ask: Is anything wrong? Is anything missing that customers ask about? What one thing would you change first?"},
-{"id":"website-launch-checklist","board":"web-design-clients","link":"/guides/website-launch-checklist/","title":"Website launch checklist: 12 checks before you go live","desc":"A short website launch checklist for freelance web designers. Twelve checks for phones, forms, search and handover, with the reason for each in the full guide.","alt":"A checklist of twelve things to check before launching a website, grouped into phone, forms, search and handover."},
-{"id":"type-only-hero","board":"website-layouts","link":"/guides/hero-section-layouts/#type","title":"No good photo? Use a type-only hero section","desc":"A website hero section can work without a photo if the line is strong. See a type-only layout, when to choose it and the test the sentence has to pass.","alt":"A blue website hero with very large white text: We fix roofs before it rains."},
-{"id":"clearer-client-notes","board":"web-design-clients","link":"/guides/client-website-feedback/#useful-note","title":"What a useful website feedback note looks like","desc":"“The blue bit looks off” can’t be fixed. A useful client note says where, what and why. Here is the same website feedback written both ways.","alt":"The note The blue bit looks off is crossed out. Below it, a clearer note names the page, the part, the change and the reason."},
-{"id":"form-first-hero","board":"website-layouts","link":"/guides/hero-section-layouts/#form","title":"Booking website? Put the form in the hero section","desc":"When visitors already know what they want, let them start at once. A form-first hero layout for booking, repair and quote websites, with two fields and one button.","alt":"A mint green bike repair website hero with a two-field booking form on the right."},
-{"id":"client-feedback-kit","board":"web-design-clients","link":"/p/client-feedback-kit/?utm_source=pinterest&utm_medium=social&utm_campaign=kit-pin","title":"Client Feedback Kit: website notes straight to Google Sheets","desc":"A small tool we made for freelance web designers. Your client clicks a part of the site and types a note, and it lands as a row in your Google Sheet. $29 once, no monthly fee. There is a demo you can try without signing up.","alt":"A client clicks a headline on a website and types a note. Below, the same note appears as a row in Google Sheets."},
-{"id":"product-first-hero","board":"website-layouts","link":"/guides/hero-section-layouts/#product","title":"Product website hero: put one product in the middle","desc":"Selling one product? Let it stand in the middle of the hero section and keep the price and button close. A product-first website layout with the one mistake to avoid.","alt":"A dark green website hero with a yellow coffee tin in the middle and a price and button on the right."}
-]}
+{
+ "start": "2026-12-26",
+ "everyDays": 2,
+ "site": "https://shop.yersolid.web.id",
+ "boards": {
+  "website-layouts": "Website Design Layouts",
+  "web-design-clients": "Web Design Client Tips",
+  "retro-posters": "Retro Poster Templates",
+  "event-flyers": "Party and Event Flyers",
+  "cafe-menus": "Cafe and Bar Menus"
+ },
+ "pins": [
+  {
+   "id": "hero-section-layouts",
+   "board": "website-layouts",
+   "link": "/guides/hero-section-layouts/",
+   "title": "6 hero section layouts and when to use each one",
+   "desc": "Six website hero section layouts with a drawn example of each: split, centred, full picture, type only, product first and form first. The guide says what each one is good at and what to check on a phone.",
+   "alt": "Six small website hero designs in a grid: split, centred, full picture, type only, product first and form first."
+  },
+  {
+   "id": "client-questions",
+   "date": "2026-12-26",
+   "board": "web-design-clients",
+   "link": "/guides/client-website-feedback/",
+   "title": "3 questions to ask a web design client instead of “what do you think?”",
+   "desc": "Asking a client “what do you think?” gets you taste. These three questions get you website feedback you can act on. Save them for your next review round.",
+   "alt": "Text on yellow: Don’t ask what do you think. Ask: Is anything wrong? Is anything missing that customers ask about? What one thing would you change first?"
+  },
+  {
+   "id": "website-launch-checklist",
+   "board": "web-design-clients",
+   "link": "/guides/website-launch-checklist/",
+   "title": "Website launch checklist: 12 checks before you go live",
+   "desc": "A short website launch checklist for freelance web designers. Twelve checks for phones, forms, search and handover, with the reason for each in the full guide.",
+   "alt": "A checklist of twelve things to check before launching a website, grouped into phone, forms, search and handover."
+  },
+  {
+   "id": "type-only-hero",
+   "board": "website-layouts",
+   "link": "/guides/hero-section-layouts/#type",
+   "title": "No good photo? Use a type-only hero section",
+   "desc": "A website hero section can work without a photo if the line is strong. See a type-only layout, when to choose it and the test the sentence has to pass.",
+   "alt": "A blue website hero with very large white text: We fix roofs before it rains."
+  },
+  {
+   "id": "clearer-client-notes",
+   "board": "web-design-clients",
+   "link": "/guides/client-website-feedback/#useful-note",
+   "title": "What a useful website feedback note looks like",
+   "desc": "“The blue bit looks off” can’t be fixed. A useful client note says where, what and why. Here is the same website feedback written both ways.",
+   "alt": "The note The blue bit looks off is crossed out. Below it, a clearer note names the page, the part, the change and the reason."
+  },
+  {
+   "id": "form-first-hero",
+   "board": "website-layouts",
+   "link": "/guides/hero-section-layouts/#form",
+   "title": "Booking website? Put the form in the hero section",
+   "desc": "When visitors already know what they want, let them start at once. A form-first hero layout for booking, repair and quote websites, with two fields and one button.",
+   "alt": "A mint green bike repair website hero with a two-field booking form on the right."
+  },
+  {
+   "id": "client-feedback-kit",
+   "board": "web-design-clients",
+   "link": "/p/client-feedback-kit/?utm_source=pinterest&utm_medium=social&utm_campaign=kit-pin",
+   "title": "Client Feedback Kit: website notes straight to Google Sheets",
+   "desc": "A small tool we made for freelance web designers. Your client clicks a part of the site and types a note, and it lands as a row in your Google Sheet. $29 once, no monthly fee. There is a demo you can try without signing up.",
+   "alt": "A client clicks a headline on a website and types a note. Below, the same note appears as a row in Google Sheets."
+  },
+  {
+   "id": "product-first-hero",
+   "board": "website-layouts",
+   "link": "/guides/hero-section-layouts/#product",
+   "title": "Product website hero: put one product in the middle",
+   "desc": "Selling one product? Let it stand in the middle of the hero section and keep the price and button close. A product-first website layout with the one mistake to avoid.",
+   "alt": "A dark green website hero with a yellow coffee tin in the middle and a price and button on the right."
+  },
+  {
+   "id": "retro-poster-templates",
+   "board": "retro-posters",
+   "title": "Retro poster templates you can edit in Canva",
+   "desc": "Retro poster templates in the style of old matchbox labels. Pick a drawing, type your own words in Canva, then print it or post it.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=retro-poster-templates",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "live-music-poster",
+   "board": "event-flyers",
+   "title": "Retro live music poster template",
+   "desc": "A retro radio poster for a gig, an open mic or a record night. Change the band, day and time in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=live-music-poster",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "happy-hour-poster",
+   "board": "cafe-menus",
+   "title": "Happy hour poster template for bars and cafes",
+   "desc": "A cheerful crab for your happy hour. Edit the hours in Canva and print it for the door or the counter.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=happy-hour-poster",
+   "date": "2026-12-27"
+  },
+  {
+   "id": "perfect-match-poster",
+   "board": "retro-posters",
+   "title": "Perfect Match poster with your own names",
+   "desc": "A matchbox label style poster for two. Change the names in Canva, print it and frame it, or use it as a save the date.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=perfect-match-poster",
+   "date": "2026-12-28"
+  },
+  {
+   "id": "birthday-party-flyer",
+   "board": "event-flyers",
+   "title": "Retro birthday party flyer template",
+   "desc": "A birthday cake flyer in an old print style. Add the name, the age and the time in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=birthday-party-flyer",
+   "date": "2026-12-29"
+  },
+  {
+   "id": "coffee-shop-poster",
+   "board": "cafe-menus",
+   "title": "Retro coffee shop poster template",
+   "desc": "A sleepy coffee cup poster for a cafe wall or window. Change the words in Canva when the menu changes.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=coffee-shop-poster",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "change-the-words",
+   "board": "retro-posters",
+   "title": "One retro poster, two different cafes",
+   "desc": "The same tiger poster with two sets of words. Type your own name and line in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=change-the-words",
+   "date": "2026-12-31"
+  },
+  {
+   "id": "game-night-flyer",
+   "board": "event-flyers",
+   "title": "Retro game night flyer template",
+   "desc": "Two dice on a checked background for a game night or a pub quiz. Add your day and time in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=game-night-flyer",
+   "date": "2027-01-01"
+  },
+  {
+   "id": "drinks-poster",
+   "board": "cafe-menus",
+   "title": "Retro drinks poster templates",
+   "desc": "Cocktail, wine, lemon and pineapple posters for a bar, a cafe or a wedding drinks table. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=drinks-poster",
+   "date": "2027-01-02"
+  },
+  {
+   "id": "small-shop-posters",
+   "board": "retro-posters",
+   "title": "Retro posters for small shops and markets",
+   "desc": "Honey stall, bike repair, vintage shop and Sunday market. Four retro shop posters with words you can change in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=small-shop-posters",
+   "date": "2027-01-03"
+  },
+  {
+   "id": "pizza-night-poster",
+   "board": "cafe-menus",
+   "title": "Retro pizza night poster template",
+   "desc": "One big slice for a weekly pizza night. Change the day and the offer in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=pizza-night-poster",
+   "date": "2027-01-04"
+  },
+  {
+   "id": "market-day-flyer",
+   "board": "event-flyers",
+   "title": "Retro Sunday market flyer template",
+   "desc": "A sailing boat and sun rays for a market, a harbour fair or a boat trip. The words are yours to change in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=market-day-flyer",
+   "date": "2027-01-05"
+  },
+  {
+   "id": "vintage-shop-poster",
+   "board": "retro-posters",
+   "title": "Retro cat poster for a vintage shop",
+   "desc": "A dark blue cat for a vintage shop, a book shop or a cat cafe. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=vintage-shop-poster",
+   "date": "2027-01-06"
+  },
+  {
+   "id": "wine-night-poster",
+   "board": "cafe-menus",
+   "title": "Retro wine night poster template",
+   "desc": "A bottle and a glass for a wine night, a tasting or a supper club. Change both lines in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=wine-night-poster",
+   "date": "2027-01-07"
+  },
+  {
+   "id": "pool-party-flyer",
+   "board": "event-flyers",
+   "title": "Retro summer party flyer template",
+   "desc": "A smiling sun for a pool party, a summer sale or an outdoor event. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=pool-party-flyer",
+   "date": "2027-01-08"
+  },
+  {
+   "id": "bike-shop-poster",
+   "board": "retro-posters",
+   "title": "Retro bicycle poster template",
+   "desc": "A bicycle with a flower basket for a repair shop or a group ride. Type your own words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=bike-shop-poster",
+   "date": "2027-01-09"
+  },
+  {
+   "id": "taco-night-poster",
+   "board": "cafe-menus",
+   "title": "Retro spicy food poster template",
+   "desc": "Three red chilies for noodles, tacos or anything hot. Change the dish and the day in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=taco-night-poster",
+   "date": "2027-01-10"
+  },
+  {
+   "id": "late-show-flyer",
+   "board": "event-flyers",
+   "title": "Retro moon flyer for a late show",
+   "desc": "A sleepy moon and stars for a late show, a film night or a small hotel. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=late-show-flyer",
+   "date": "2027-01-11"
+  },
+  {
+   "id": "honey-stall-poster",
+   "board": "retro-posters",
+   "title": "Retro honey bee poster template",
+   "desc": "A striped bee on honeycomb for a honey stall, a garden fair or a farm shop. Change the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=honey-stall-poster",
+   "date": "2027-01-12"
+  },
+  {
+   "id": "ice-cream-poster",
+   "board": "cafe-menus",
+   "title": "Retro ice cream shop poster template",
+   "desc": "A tall ice cream cone for a shop window or a summer stall. Put in your own price in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=ice-cream-poster",
+   "date": "2027-01-13"
+  },
+  {
+   "id": "kids-club-flyer",
+   "board": "event-flyers",
+   "title": "Retro elephant flyer template",
+   "desc": "A big-eared elephant for a sale, a kids club or a school fair. Change the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=kids-club-flyer",
+   "date": "2027-01-14"
+  },
+  {
+   "id": "thank-you-poster",
+   "board": "retro-posters",
+   "title": "Retro thank you poster for a shop counter",
+   "desc": "An open hand with a heart for the counter, the door or a thank you card. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=thank-you-poster",
+   "date": "2027-01-15"
+  },
+  {
+   "id": "breakfast-poster",
+   "board": "cafe-menus",
+   "title": "Retro breakfast poster template for cafes",
+   "desc": "A proud rooster for breakfast hours or a farm shop. Change the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=breakfast-poster",
+   "date": "2027-01-16"
+  },
+  {
+   "id": "fish-and-chips-poster",
+   "board": "cafe-menus",
+   "title": "Retro seafood poster template",
+   "desc": "A red fish over a net pattern for a fish stall or a chip shop. Edit the words in Canva.",
+   "link": "/p/retro-poster-templates/?utm_source=pinterest&utm_medium=social&utm_campaign=retro-pack&utm_content=fish-and-chips-poster",
+   "date": "2027-01-17"
+  }
+ ]
+}

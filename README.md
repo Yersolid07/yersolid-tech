@@ -33,7 +33,7 @@ The demo is a copy of the one in the kit. Replace the files in `public/client-fe
 
 ## Pinterest
 
-Pinterest reads `/feeds/website-layouts.xml` and `/feeds/web-design-clients.xml` and publishes new items by itself. The guides in `public/guides/`, the images in `public/pins/` and the feed script in `pinterest/` belong together.
+`pinterest/pins.json` lists five boards, each with its own feed: `/feeds/website-layouts.xml`, `web-design-clients.xml`, `retro-posters.xml`, `event-flyers.xml` and `cafe-menus.xml`. Pinterest publishes new items by itself from the feeds connected to it. The guides in `public/guides/`, the images in `public/pins/` and the feed script in `pinterest/` belong together.
 
 On the VPS, root's crontab runs `/opt/hermes/shop-pinterest/feed.py` daily at 06:10 WITA (05:10 server time). A pin joins its feed on its date. After changing `pinterest/pins.json`, copy it to `/opt/hermes/shop-pinterest/` too.
 
