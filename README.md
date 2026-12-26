@@ -27,7 +27,7 @@ A product needs `cover.id` in `public/assets/img` at 480, 800 and full width (We
 
 Buy links keep the `utm_*` values a visitor arrived with. Without them, the sale is credited to `utm_source=shop`.
 
-The demo is a copy of the one in the kit. Replace both files in `public/client-feedback-kit/` when the kit changes.
+The demo is a copy of the one in the kit. Replace the files in `public/client-feedback-kit/` when the kit changes.
 
 ## The earlier shop
 

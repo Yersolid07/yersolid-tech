@@ -3,76 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo: Client Feedback Kit</title>
+<title>Try Client Feedback Kit: website notes in Google Sheets</title>
+<meta name="description" content="For freelance web designers. Your client clicks the part of the site they want changed, and the note lands in your Google Sheet. Try it here. $29, pay once.">
+<meta property="og:title" content="Your client clicks it. You get the note in Google Sheets.">
+<meta property="og:description" content="A feedback tool for freelance web designers. Try it without signing up. $29, pay once.">
+<meta property="og:image" content="https://shop.yersolid.web.id/client-feedback-kit/demo/cover.png">
 <style>
-  :root { --ink:#17231d; --paper:#f4f6f1; --leaf:#24563c; --line:#cbd3c8; }
+  :root { --ink:#14171f; --soft:#4b5160; --sun:#ffcf4a; --blue:#1f5eff; --line:#d5d9e2; --leaf:#24563c }
   * { box-sizing:border-box }
-  body { margin:0; color:var(--ink); background:var(--paper); font:17px/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif }
-  .note { background:var(--ink); color:#fff; padding:12px 24px; text-align:center }
-  header, main, footer { max-width:1080px; margin:auto; padding:24px }
-  header { display:flex; justify-content:space-between; align-items:center; gap:16px }
-  header strong { font-size:20px }
-  nav { display:flex; gap:20px } nav a { color:inherit }
-  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; padding:40px 0 64px }
-  h1 { font-size:clamp(36px,6vw,64px); line-height:1.05; margin:0 0 20px; letter-spacing:-.02em; text-wrap:balance }
-  .cta { display:inline-block; background:var(--leaf); color:#fff; padding:13px 20px; border-radius:6px; text-decoration:none; font-weight:600 }
-  svg { width:100%; height:auto; display:block; border-radius:6px }
-  .services { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line) }
-  .services > div { padding:24px 24px 24px 0 }
-  .sheet { margin-top:56px; background:#fff; border:1px solid var(--line); border-radius:6px; overflow:auto }
-  .sheet h2 { font-size:18px; margin:0; padding:14px 16px; border-bottom:1px solid var(--line) }
-  table { width:100%; border-collapse:collapse; font-size:14px } th,td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top }
-  th { background:#e6ece4 } td select { font:inherit }
-  @media (max-width:720px) { .hero { grid-template-columns:1fr } .services { grid-template-columns:1fr } nav { display:none } }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100% }
+  body { margin:0; color:var(--ink); background:#fff; font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif; padding-bottom:48px }
+  .wrap { max-width:1200px; margin:auto; padding:0 24px }
+  h1,h2,h3,p,ol,ul { margin:0 }
+  h1,h2 { letter-spacing:-.025em; line-height:1.08; text-wrap:balance }
+  h2 { font-size:clamp(28px,3.6vw,40px) }
+  a { color:inherit }
+  .btn { display:inline-flex; align-items:center; min-height:48px; padding:12px 20px; border-radius:8px; font-weight:700; text-decoration:none; background:var(--ink); color:#fff }
+  .btn.plain { background:none; color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink) }
+  .btn:focus-visible, summary:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+
+  .top { background:var(--sun) }
+  .top .wrap { padding-top:24px; padding-bottom:40px }
+  .brand { font-weight:700; margin-bottom:28px }
+  h1 { font-size:clamp(38px,6.2vw,72px); }
+  .top p.lead { font-size:clamp(18px,2vw,21px); max-width:58ch; margin:20px 0 28px }
+  .actions { display:flex; flex-wrap:wrap; gap:12px }
+  .small { font-size:15px; margin-top:14px }
+
+  .try { padding-top:56px }
+  .steps { list-style:none; padding:0; margin:20px 0 28px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; counter-reset:s }
+  .steps li { counter-increment:s; border-top:3px solid var(--ink); padding-top:10px }
+  .steps li::before { content:counter(s) ". "; font-weight:700 }
+  .stage { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:24px; align-items:start }
+  .label { font-weight:700; margin-bottom:8px }
+  .label span { font-weight:400; color:var(--soft) }
+
+  .browser { border:2px solid var(--ink); border-radius:12px; overflow:hidden }
+  .chrome { background:var(--ink); color:#fff; font-size:14px; padding:9px 14px }
+  .site { background:#f4f6f1; color:#17231d; padding:22px }
+  .site * { cursor:pointer }
+  @media (hover:hover) { .site :hover:not(:has(:hover)) { outline:2px dashed var(--blue); outline-offset:3px } }
+  .site .bar { display:flex; justify-content:space-between; gap:12px; margin-bottom:28px }
+  .site .bar div { display:flex; gap:16px; font-size:15px }
+  .site .hero { display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center }
+  .site h3 { font-size:clamp(28px,3.4vw,42px); line-height:1.06; letter-spacing:-.02em; margin-bottom:12px }
+  .site .fake { display:inline-block; margin-top:16px; background:var(--leaf); color:#fff; padding:10px 16px; border-radius:6px; font-weight:600 }
+  .site svg { width:100%; height:auto; display:block; border-radius:6px }
+  .site .prices { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; border-top:1px solid #cbd3c8; margin-top:26px; padding-top:18px; font-size:15px }
+  .site .prices b { display:block; font-size:18px }
+
+  .sheet { border:1px solid var(--line); border-radius:12px; overflow:hidden; scroll-margin:24px }
+  .sheet header { background:#e7f3ec; padding:10px 14px; font-weight:700; font-size:15px }
+  table { width:100%; border-collapse:collapse; font-size:15px; table-layout:fixed }
+  th,td { text-align:left; vertical-align:top; padding:9px 10px; border-top:1px solid var(--line); overflow-wrap:anywhere }
+  th { background:#f5f6f8; font-size:13px } th:first-child { width:38% } th:nth-child(2) { width:40% }
+  .empty td { color:var(--soft) }
+  tr.new td { animation:in 1.6s ease-out } @keyframes in { from { background:var(--sun) } }
+  .after { padding:14px; border-top:1px solid var(--line); background:#fff8e2 }
+  .after .btn { margin-top:12px }
+
+  .offer { display:grid; grid-template-columns:1fr 1fr; gap:48px; padding-top:72px }
+  .offer ul { padding-left:20px; margin:18px 0 24px } .offer li { margin:7px 0 }
+  details { border-top:1px solid var(--line); padding:14px 0 } details:last-child { border-bottom:1px solid var(--line) }
+  summary { cursor:pointer; font-weight:700 } details p { margin-top:8px; color:var(--soft) }
+  footer { margin-top:56px; font-size:15px; color:var(--soft) }
+
+  @media (max-width:860px) {
+    .stage, .offer { grid-template-columns:minmax(0,1fr) } .offer { gap:32px; padding-top:56px }
+    .steps { grid-template-columns:1fr; gap:12px }
+  }
+  @media (max-width:520px) {
+    .wrap { padding:0 16px } .top .wrap { padding-top:16px; padding-bottom:36px } .brand { margin-bottom:28px } .try { padding-top:40px }
+    .site { padding:16px } .site .bar div { display:none } .site .hero { grid-template-columns:1fr } .site svg { max-height:150px } .site .prices { gap:10px; font-size:14px }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } tr.new td { animation:none } }
 </style>
 </head>
 <body>
-<p class="note" style="margin:0">Demo with a made-up business. Notes stay in this browser and are not sent anywhere.</p>
-<header><strong>Fernside Gardens</strong><nav><a href="#work">Our work</a><a href="#prices">Prices</a><a href="#contact">Contact</a></nav></header>
-<main>
-  <section class="hero">
-    <div><h1>Gardens that look after themselves.</h1>
-      <p>We design low-water gardens for small city homes, then plant them in a week.</p>
-      <a class="cta" href="#contact">Book a garden visit</a></div>
-    <svg viewBox="0 0 480 380" role="img" aria-label="Drawing of a garden with a path and trees">
-      <rect width="480" height="380" fill="#dbe7d3"/><circle cx="372" cy="92" r="42" fill="#f1c75b"/>
-      <path d="M0 236q120-70 250-22t230-30v196H0z" fill="#7da36f"/><path d="M0 292q150-54 280-14t200-14v116H0z" fill="#3f7350"/>
-      <path d="M196 380q34-70 8-112t44-52l18 2q-42 28-14 60t10 102z" fill="#efe6d2"/>
-      <g fill="#24563c"><path d="M92 250V150l-34 44 34-84 34 84-34-44"/><rect x="88" y="190" width="8" height="70"/><circle cx="360" cy="222" r="34"/><circle cx="394" cy="244" r="26"/></g>
-    </svg>
+<div class="top"><div class="wrap">
+  <p class="brand">Client Feedback Kit</p>
+  <h1>Your client clicks it.<br>You get the note.</h1>
+  <p class="lead">A feedback tool for freelance web designers. Add it to a website you're building and send your client the link. They click the part they want changed, and their note lands in your Google Sheet.</p>
+  <div class="actions"><a class="btn" href="#try">Try it now</a><a class="btn plain" data-buy="top" href="https://yersolid.gumroad.com/l/client-feedback-kit?utm_source=demo&utm_medium=site&utm_campaign=kit-launch">Get the kit, $29</a></div>
+  <p class="small">Pay once. 14-day refund. Your client doesn't need an account.</p>
+</div></div>
+
+<main class="wrap">
+  <section class="try" id="try">
+    <h2>Pretend you're the client</h2>
+    <ol class="steps">
+      <li>Click any part of the garden website below.</li>
+      <li>Type what should change, then press Send note.</li>
+      <li>See your note arrive in the designer's sheet.</li>
+    </ol>
+    <div class="stage">
+      <div>
+        <p class="label">What your client sees <span>(a made-up website)</span></p>
+        <div class="browser">
+          <div class="chrome">Example site. Click anything to leave a note.</div>
+          <div class="site" id="site">
+            <div class="bar"><b>Fernside Gardens</b><div><span>Our work</span><span>Prices</span><span>Contact</span></div></div>
+            <div class="hero">
+              <div><h3>Gardens that look after themselves.</h3><p>We design low-water gardens for small city homes, then plant them in a week.</p><span class="fake">Book a garden visit</span></div>
+              <svg viewBox="0 0 480 380" role="img" aria-label="Drawing of a garden with a path and trees">
+                <rect width="480" height="380" fill="#dbe7d3"/><circle cx="372" cy="92" r="42" fill="#f1c75b"/>
+                <path d="M0 236q120-70 250-22t230-30v196H0z" fill="#7da36f"/><path d="M0 292q150-54 280-14t200-14v116H0z" fill="#3f7350"/>
+                <path d="M196 380q34-70 8-112t44-52l18 2q-42 28-14 60t10 102z" fill="#efe6d2"/>
+                <g fill="#24563c"><path d="M92 250V150l-34 44 34-84 34 84-34-44"/><rect x="88" y="190" width="8" height="70"/><circle cx="360" cy="222" r="34"/><circle cx="394" cy="244" r="26"/></g>
+              </svg>
+            </div>
+            <div class="prices"><p><b>Design</b>From $450</p><p><b>Planting</b>From $2,900</p><p><b>Yearly care</b>From $640</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="label">What you get <span>(the designer)</span></p>
+        <div class="sheet" id="sheet" aria-live="polite">
+          <header>Your Google Sheet</header>
+          <table><thead><tr><th>Note</th><th>Part of the page</th><th>From</th></tr></thead>
+          <tbody id="rows"><tr class="empty"><td colspan="3">No notes yet. Click the garden website to add the first one.</td></tr></tbody></table>
+          <div class="after" id="after" hidden><p><b>That's how it works.</b> With the kit, this row goes to your own Google Sheet, with the page address and screen size too.</p>
+            <a class="btn" data-buy="after" href="https://yersolid.gumroad.com/l/client-feedback-kit?utm_source=demo&utm_medium=site&utm_campaign=kit-launch">Get the kit, $29</a></div>
+        </div>
+        <p class="small">On a real site, your client opens your review link and presses "Leave a note" first. Notes in this demo stay in your browser and are not sent anywhere.</p>
+      </div>
+    </div>
   </section>
-  <section class="services" id="prices">
-    <div><h2>Design</h2><p>A plan, a plant list and a visit. From $450.</p></div>
-    <div><h2>Planting</h2><p>A crew of three for one week. From $2,900.</p></div>
-    <div><h2>Yearly care</h2><p>Four visits a year. From $640.</p></div>
+
+  <section class="offer">
+    <div>
+      <h2>Use it on your own sites</h2>
+      <ul>
+        <li>The feedback tool you just tried</li>
+        <li>The script that saves notes to your Google Sheet</li>
+        <li>A setup guide that takes about 15 minutes</li>
+        <li>Full source code, for as many client sites as you like</li>
+      </ul>
+      <a class="btn" data-buy="offer" href="https://yersolid.gumroad.com/l/client-feedback-kit?utm_source=demo&utm_medium=site&utm_campaign=kit-launch">Get the kit, $29</a>
+      <p class="small">You pay on Gumroad and download the files right away.</p>
+    </div>
+    <div>
+      <details><summary>What do I need to set it up?</summary><p>A Google account, and a website where you can paste one line of code.</p></details>
+      <details><summary>Will normal visitors see it?</summary><p>No. It only appears for people who open the review link you send.</p></details>
+      <details><summary>Is there a monthly fee?</summary><p>No. You pay $29 once, and the notes live in your own Google Sheet.</p></details>
+      <details><summary>What if it doesn't work on my site?</summary><p>Reply to your receipt with the error you see. You can also ask for a refund within 14 days.</p></details>
+    </div>
   </section>
-  <section class="sheet" aria-live="polite"><h2>What you see in Google Sheets</h2>
-    <table><thead><tr><th>Status</th><th>Type</th><th>Note</th><th>From</th><th>Element text</th><th>Screen</th></tr></thead><tbody id="rows"></tbody></table>
-  </section>
+  <footer>Made by Yersolid Studio. Not affiliated with Google.</footer>
 </main>
-<footer id="contact">Client Feedback Kit demo by Yersolid Studio</footer>
+
 <script>
-  // Stands in for Google Sheets so the demo works without an account.
+  // Stands in for Google Sheets, so the demo works without an account.
   (function () {
+    try { localStorage.removeItem('cfk:demo'); } catch (error) { /* Storage can be blocked. */ }
     var realFetch = window.fetch;
     var rows = document.getElementById('rows');
-    function show(cells) {
-      var tr = document.createElement('tr');
-      cells.forEach(function (text) { var td = document.createElement('td'); td.textContent = text; tr.appendChild(td); });
-      rows.appendChild(tr);
-    }
-    show(['Leave a note and it appears here', '', '', '', '', '']);
+    var sheet = document.getElementById('sheet');
     window.fetch = function (url, options) {
       if (String(url).indexOf('demo://') !== 0) return realFetch.apply(this, arguments);
       if (options && options.method === 'POST') {
-        var n = JSON.parse(options.body).note;
-        if (rows.dataset.used !== 'yes') { rows.textContent = ''; rows.dataset.used = 'yes'; }
-        show(['New', n.type, n.comment, n.name, n.element, n.viewport]);
+        var note = JSON.parse(options.body).note;
+        if (rows.querySelector('.empty')) rows.textContent = '';
+        var tr = document.createElement('tr');
+        tr.className = 'new';
+        [note.comment, note.element || 'Picture', note.name].forEach(function (text) {
+          var td = document.createElement('td'); td.textContent = text; tr.appendChild(td);
+        });
+        rows.appendChild(tr);
+        document.getElementById('after').hidden = false;
+        var box = sheet.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight) sheet.scrollIntoView({ block: 'start' });
       }
       return Promise.resolve({ json: function () { return Promise.resolve({ ok: true, statuses: {} }); } });
     };
+    // On a real site the client presses "Leave a note" first. Here a click on the example site is enough.
+    function setPicking(on) {
+      var host = document.querySelector('[data-client-feedback-kit]');
+      var pick = host && host.shadowRoot.querySelector('[data-act=pick]');
+      if (pick && (pick.textContent === 'Stop') !== on) pick.click();
+    }
+    function onSite(event) { return event.target.closest && event.target.closest('#site'); }
+    window.addEventListener('click', function (event) { if (onSite(event)) setPicking(true); }, true);
+    window.addEventListener('touchstart', function (event) { if (onSite(event)) setPicking(true); }, { capture: true, passive: true });
+    // A scroll that starts on the example site is not a tap. After a tap, picking is already off.
+    ['touchend', 'touchcancel'].forEach(function (name) {
+      window.addEventListener(name, function (event) { if (onSite(event)) setTimeout(function () { setPicking(false); }, 0); }, true);
+    });
   })();
 </script>
 <script src="../widget/feedback.js" data-endpoint="demo://sheet" data-key="demo" data-project="demo" data-always="true"></script>
+<script>
+  // The example site takes clicks directly, so the floating "Leave a note" bar would only get in the way here.
+  (function () {
+    var host = document.querySelector('[data-client-feedback-kit]');
+    if (!host) return;
+    var style = document.createElement('style');
+    style.textContent = '.bar{display:none!important}';
+    host.shadowRoot.appendChild(style);
+  })();
+</script>
 </body>
 </html>

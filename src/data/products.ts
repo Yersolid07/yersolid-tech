@@ -144,8 +144,8 @@ export const PRODUCTS: ProductItem[] = [
     video: '/assets/video/client-feedback-kit-demo.mp4',
     demoUrl: '/client-feedback-kit/demo/',
     demoNote: {
-      en: 'The demo is a sample website for a made-up garden company. You play the client: press "Leave a note", click any part of the page and type a note. It then appears in a sample sheet on the same page. Nothing is sent to us.',
-      id: 'Demonya adalah contoh situs perusahaan taman fiktif. Kamu berperan sebagai klien: tekan "Leave a note", klik bagian mana pun, lalu tulis catatan. Catatannya muncul di contoh Sheet pada halaman yang sama. Tidak ada yang dikirim ke kami.',
+      en: 'In the demo you are the client. Click any part of a made-up garden website, write a note, and see it arrive in a sample sheet. Nothing is sent to us.',
+      id: 'Di demo ini kamu jadi kliennya. Klik bagian mana pun di situs taman fiktif, tulis catatan, lalu lihat catatannya masuk ke contoh Sheet. Tidak ada yang dikirim ke kami.',
     },
     href: `${STORE_URL}/l/client-feedback-kit`,
   },

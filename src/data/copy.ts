@@ -27,7 +27,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     hero: {
       title: 'Your client clicks it. You get the note in Google Sheets.',
       sub: 'Client Feedback Kit adds a review mode to any website you build. No account for your client and no monthly fee.',
-      primary: 'Try the live demo',
+      primary: 'Try it as your client',
       secondary: 'See the kit, $29',
     },
     collection: {
@@ -46,7 +46,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       questions: 'Questions',
       format: 'Format', needs: 'You need', license: 'License', refund: 'Refund',
       checkoutNote: 'You pay and download on Gumroad.',
-      tryDemo: 'Try the live demo',
+      tryDemo: 'Try it as your client',
       copyLink: 'Copy link', copied: 'Link copied', copyFailed: 'Copy failed. Use the address bar.',
     },
     faq: {
@@ -73,7 +73,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     hero: {
       title: 'Klien tinggal klik. Catatannya masuk ke Google Sheets.',
       sub: 'Client Feedback Kit menambahkan mode review ke situs yang kamu buat. Klien tidak perlu akun, dan tidak ada biaya bulanan.',
-      primary: 'Coba demonya',
+      primary: 'Coba sebagai klien',
       secondary: 'Lihat kit, $29',
     },
     collection: {
@@ -92,7 +92,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
       questions: 'Pertanyaan',
       format: 'Format', needs: 'Yang dibutuhkan', license: 'Lisensi', refund: 'Refund',
       checkoutNote: 'Pembayaran dan unduhan di Gumroad.',
-      tryDemo: 'Coba demonya',
+      tryDemo: 'Coba sebagai klien',
       copyLink: 'Salin tautan', copied: 'Tautan tersalin', copyFailed: 'Gagal menyalin. Ambil dari bilah alamat.',
     },
     faq: {
