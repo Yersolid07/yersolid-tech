@@ -90,8 +90,8 @@ export const PRODUCTS: ProductItem[] = [
       id: 'Semua tulisan di ke-72 desain, serta warna poster dan flyer. Warna baru berlaku untuk semua bagian yang warnanya sama. Story bergerak berupa video, jadi warnanya tidak bisa diganti.',
     },
     printing: {
-      en: 'The files have no bleed. If a print shop prints to the edge, tell them before you order.',
-      id: 'Berkasnya tidak punya area bleed. Kalau percetakan mencetak sampai tepi kertas, beri tahu mereka sebelum memesan.',
+      en: 'Download as PDF in Canva. The files have no bleed, so print with a margin, or ask your print shop to add bleed.',
+      id: 'Unduh sebagai PDF di Canva. Berkasnya tidak punya area bleed, jadi cetak dengan margin, atau minta percetakan menambahkan bleed.',
     },
     madeWith: {
       en: "The drawings were designed with AI-assisted code, then checked and corrected one by one. No other artist's work was copied or traced.",
