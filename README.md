@@ -29,6 +29,16 @@ Buy links keep the `utm_*` values a visitor arrived with. Without them, the sale
 
 The demo is a copy of the one in the kit. Replace the files in `public/client-feedback-kit/` when the kit changes.
 
+## Pinterest
+
+Pinterest reads `/feeds/website-layouts.xml` and `/feeds/web-design-clients.xml` and publishes new items by itself. The guides in `public/guides/`, the images in `public/pins/` and the feed script in `pinterest/` belong together.
+
+On the VPS, root's crontab runs `/opt/hermes/shop-pinterest/feed.py` daily at 06:10 WITA (05:10 server time). A pin joins its feed on its date. After changing `pinterest/pins.json`, copy it to `/opt/hermes/shop-pinterest/` too.
+
+- Never change the `id` of a published pin: Pinterest would publish it again.
+- Images are cached for a year, so a changed image needs a new `id` and file name.
+- Keep the `p:domain_verify` tag in `index.html`, or Pinterest may drop the domain claim.
+
 ## The earlier shop
 
 The ten-product shop with the license section and Studio 3D is at the tag `shop-ten-products`. `docs/ARCHITECTURE.md` describes that version.
@@ -39,4 +49,4 @@ git switch -c restore-shop shop-ten-products
 
 ## Deploy
 
-nginx serves `/www/wwwroot/shop.yersolid.web.id` on the VPS. Keep a copy of the live folder, then replace it with `dist/`. The nginx site also redirects the removed `/p/` addresses to the home page.
+nginx serves `/www/wwwroot/shop.yersolid.web.id` on the VPS. After `npm run build`, send `dist/` as a tar to `scripts/deploy-remote.sh`, run there as root. It backs up the live folder, swaps in the new one and keeps the generated `feeds/`. Copying `dist/` over by hand would drop the feeds. The nginx site also redirects the removed `/p/` addresses to the home page.
