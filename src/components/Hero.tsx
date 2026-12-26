@@ -4,7 +4,7 @@ import { findProduct, KIT_SLUG } from '../data/products';
 import { ProductVideo } from './ProductVideo';
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const link = useProductLink();
   const kit = findProduct(KIT_SLUG);
   if (!kit) return null;
@@ -22,6 +22,7 @@ export function Hero() {
             {t.hero.secondary}
           </a>
         </div>
+        <p className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-stone-dim">{kit.demoNote?.[lang]}</p>
       </div>
       <ProductVideo product={kit} />
     </section>

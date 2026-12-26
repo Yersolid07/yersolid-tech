@@ -103,6 +103,9 @@ function ProductDetail({ product }: { product: ProductItem }) {
               className="rounded-xl"
             />
           )}
+          {product.demoNote && (
+            <p className="mt-3 text-[15px] leading-relaxed text-stone">{product.demoNote[lang]}</p>
+          )}
         </div>
         <div className="product-detail-main">
           <h2 className="display text-[clamp(26px,3vw,36px)]">{product.name}</h2>

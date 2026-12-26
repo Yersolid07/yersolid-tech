@@ -25,6 +25,8 @@ export interface ProductItem {
   /** Muted walkthrough, shown in place of the cover. */
   video?: string;
   demoUrl?: string;
+  /** Says what the demo page is before anyone opens it. */
+  demoNote?: Text;
   steps?: Record<Lang, string[]>;
   fit?: { good: Text; bad: Text };
   questions?: Record<Lang, { q: string; a: string }[]>;
@@ -141,6 +143,10 @@ export const PRODUCTS: ProductItem[] = [
     cover: { id: 'client-feedback-kit', width: 1280, height: 720 },
     video: '/assets/video/client-feedback-kit-demo.mp4',
     demoUrl: '/client-feedback-kit/demo/',
+    demoNote: {
+      en: 'The demo is a sample website for a made-up garden company. You play the client: press "Leave a note", click any part of the page and type a note. It then appears in a sample sheet on the same page. Nothing is sent to us.',
+      id: 'Demonya adalah contoh situs perusahaan taman fiktif. Kamu berperan sebagai klien: tekan "Leave a note", klik bagian mana pun, lalu tulis catatan. Catatannya muncul di contoh Sheet pada halaman yang sama. Tidak ada yang dikirim ke kami.',
+    },
     href: `${STORE_URL}/l/client-feedback-kit`,
   },
   {
