@@ -98,7 +98,10 @@ export const PRODUCTS: ProductItem[] = [
       id: 'Gambarnya dirancang dengan kode berbantuan AI, lalu diperiksa dan diperbaiki satu per satu. Tidak ada karya seniman lain yang disalin atau dijiplak.',
     },
     format: { en: 'ZIP with a PDF guide and three Canva links', id: 'ZIP berisi panduan PDF dan tiga tautan Canva' },
-    needs: { en: 'A Canva account. A free one is enough.', id: 'Akun Canva. Akun gratis sudah cukup.' },
+    needs: {
+      en: 'A Canva account. A free personal one is enough. The links may not open while a school (Canva Education) team is active.',
+      id: 'Akun Canva. Akun pribadi gratis sudah cukup. Tautannya mungkin tidak terbuka kalau tim sekolah (Canva Pendidikan) sedang aktif.',
+    },
     license: {
       en: "Use them for your own business and for client work. You can't resell or share the templates or drawings.",
       id: 'Boleh dipakai untuk usahamu sendiri dan pekerjaan klien. Template dan gambarnya tidak boleh dijual ulang atau dibagikan.',
