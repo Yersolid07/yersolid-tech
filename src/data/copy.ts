@@ -9,7 +9,7 @@ export interface CopyDictionary {
   hero: { title: string; sub: string; primary: string; secondary: string };
   collection: { title: string; footerNote: string; missingTitle: string; missingBody: string };
   product: {
-    close: string; videoLabel: string; inside: string; steps: string; goodFit: string; notFit: string; questions: string;
+    close: string; inside: string; canChange: string; printing: string; madeWith: string; steps: string; goodFit: string; notFit: string; questions: string;
     format: string; needs: string; license: string; refund: string;
     checkoutNote: string; tryDemo: string; copyLink: string; copied: string; copyFailed: string;
   };
@@ -19,16 +19,16 @@ export interface CopyDictionary {
 
 export const COPY: Record<Lang, CopyDictionary> = {
   en: {
-    pageTitle: 'Yersolid Studio: Client Feedback Kit for web designers',
+    pageTitle: 'Yersolid Studio: retro poster templates for Canva',
     nav: {
       products: 'Products', faq: 'FAQ', menu: 'Menu', close: 'Close', skipToContent: 'Skip to main content',
       mainLabel: 'Main', languageLabel: 'Language', toDay: 'Switch to day', toNight: 'Switch to night',
     },
     hero: {
-      title: 'Your client clicks it. You get the note in Google Sheets.',
-      sub: 'A feedback tool for freelance web designers. Add it to any website you build. No account for your client and no monthly fee.',
-      primary: 'Try it as your client',
-      secondary: 'See the kit, $29',
+      title: 'Retro posters you edit in Canva.',
+      sub: '24 drawings that look like old matchbox labels, for cafes, bars, small shops and parties. Type your own words, then print or post.',
+      primary: 'See the templates, $19',
+      secondary: 'See all products',
     },
     collection: {
       title: 'Products',
@@ -38,8 +38,10 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     product: {
       close: 'Close product',
-      videoLabel: 'A client clicks a headline, types a note, and it appears as a row in Google Sheets. No sound.',
       inside: 'What you get',
+      canChange: 'What you can change',
+      printing: 'Printing',
+      madeWith: 'How it was made',
       steps: 'How it works',
       goodFit: 'Good fit',
       notFit: 'Not a fit',
@@ -54,27 +56,30 @@ export const COPY: Record<Lang, CopyDictionary> = {
       contactLabel: 'Another question? Ask on Threads:',
       items: [
         { q: 'How do I get the files?', a: 'You pay on Gumroad and download a ZIP right away.' },
-        { q: 'Can I use it on client sites?', a: "Yes, on as many as you like. You can't resell the kit itself." },
-        { q: 'Can I get a refund?', a: 'Yes, within 14 days of buying the kit.' },
+        {
+          q: 'Can I use them for client work?',
+          a: "Yes. You can use the templates and the feedback kit in work for your clients. You can't resell the products themselves.",
+        },
+        { q: 'Can I get a refund?', a: 'Yes, within 14 days of buying a paid product.' },
       ],
     },
     footer: {
-      desc: 'Small tools for people who build websites.',
+      desc: 'Templates and small tools by Yersolid Studio.',
       productsHeading: 'Products', studioHeading: 'Studio', storeLink: 'Gumroad store',
       rights: 'Yersolid Studio. All rights reserved.', checkoutBy: 'Payments and delivery by Gumroad',
     },
   },
   id: {
-    pageTitle: 'Yersolid Studio: Client Feedback Kit untuk web designer',
+    pageTitle: 'Yersolid Studio: template poster retro untuk Canva',
     nav: {
       products: 'Produk', faq: 'Tanya jawab', menu: 'Menu', close: 'Tutup', skipToContent: 'Langsung ke isi utama',
       mainLabel: 'Utama', languageLabel: 'Bahasa', toDay: 'Ganti ke siang', toNight: 'Ganti ke malam',
     },
     hero: {
-      title: 'Klien tinggal klik. Catatannya masuk ke Google Sheets.',
-      sub: 'Alat feedback untuk web designer lepas. Pasang di situs yang kamu buat. Klien tidak perlu akun, dan tidak ada biaya bulanan.',
-      primary: 'Coba sebagai klien',
-      secondary: 'Lihat kit, $29',
+      title: 'Poster retro yang bisa kamu edit di Canva.',
+      sub: '24 gambar bergaya label korek api lama, untuk kafe, bar, toko kecil, dan pesta. Ganti tulisannya, lalu cetak atau posting.',
+      primary: 'Lihat templatenya, $19',
+      secondary: 'Lihat semua produk',
     },
     collection: {
       title: 'Produk',
@@ -84,8 +89,10 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     product: {
       close: 'Tutup produk',
-      videoLabel: 'Klien mengeklik judul, menulis catatan, lalu catatannya muncul sebagai baris di Google Sheets. Tanpa suara.',
       inside: 'Yang kamu dapat',
+      canChange: 'Yang bisa kamu ganti',
+      printing: 'Mencetak',
+      madeWith: 'Cara dibuat',
       steps: 'Cara kerjanya',
       goodFit: 'Cocok kalau',
       notFit: 'Kurang cocok kalau',
@@ -104,14 +111,14 @@ export const COPY: Record<Lang, CopyDictionary> = {
           a: 'Kamu membayar di Gumroad dan langsung mengunduh berkas ZIP.',
         },
         {
-          q: 'Boleh dipakai di situs klien?',
-          a: 'Boleh, tanpa batas jumlah. Kit ini sendiri tidak boleh dijual ulang.',
+          q: 'Boleh dipakai untuk pekerjaan klien?',
+          a: 'Boleh. Template dan feedback kit bisa kamu pakai untuk pekerjaan klien. Produknya sendiri tidak boleh dijual ulang.',
         },
-        { q: 'Bisa refund?', a: 'Bisa, dalam 14 hari setelah membeli kit.' },
+        { q: 'Bisa refund?', a: 'Bisa, dalam 14 hari setelah membeli produk berbayar.' },
       ],
     },
     footer: {
-      desc: 'Alat kecil untuk orang yang membuat situs.',
+      desc: 'Template dan alat kecil dari Yersolid Studio.',
       productsHeading: 'Produk', studioHeading: 'Studio', storeLink: 'Toko Gumroad',
       rights: 'Yersolid Studio. Hak cipta dilindungi.', checkoutBy: 'Pembayaran dan pengiriman oleh Gumroad',
     },

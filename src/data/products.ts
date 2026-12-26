@@ -10,7 +10,7 @@ export interface ProductImage {
 
 export interface ProductItem {
   slug: string;
-  name: string;
+  name: Text;
   tagline: Text;
   /** US dollars; 0 means free. */
   price: number;
@@ -21,9 +21,21 @@ export interface ProductItem {
   license: Text;
   refund: Text;
   cover: ProductImage;
+  /** Used on the product card in place of the cover. */
+  card?: ProductImage;
   href: string;
   /** Muted walkthrough, shown in place of the cover. */
   video?: string;
+  /** Says what the video shows, for screen readers. */
+  videoLabel?: Text;
+  /** What a buyer can and cannot edit. */
+  canChange?: Text;
+  /** What to know before sending the files to a print shop. */
+  printing?: Text;
+  /** How the artwork was made. */
+  madeWith?: Text;
+  /** Campaign credited when a visitor arrives without one. */
+  campaign?: string;
   demoUrl?: string;
   /** Says what the demo page is before anyone opens it. */
   demoNote?: Text;
@@ -38,6 +50,7 @@ export const SITE_URL = 'https://shop.yersolid.web.id';
 export const STUDIO_THREADS_HANDLE = 'petrikstarboy';
 export const STUDIO_THREADS_URL = 'https://www.threads.com/@petrikstarboy';
 
+export const RETRO_SLUG = 'retro-poster-templates';
 export const KIT_SLUG = 'client-feedback-kit';
 
 /**
@@ -46,8 +59,63 @@ export const KIT_SLUG = 'client-feedback-kit';
  */
 export const PRODUCTS: ProductItem[] = [
   {
+    slug: RETRO_SLUG,
+    name: {
+      en: '72 Retro Poster, Flyer and Story Templates for Canva',
+      id: '72 Template Poster, Flyer, dan Story Retro untuk Canva',
+    },
+    tagline: { en: '24 retro drawings in three layouts', id: '24 gambar retro dalam tiga ukuran' },
+    price: 19,
+    campaign: 'retro-launch',
+    desc: {
+      en: 'Posters that look like they were printed on old matchbox labels. Open one in Canva, type your own words, and print it or post it.',
+      id: 'Poster yang tampak seperti label korek api lama. Buka di Canva, ganti tulisannya, lalu cetak atau posting.',
+    },
+    features: {
+      en: [
+        '24 posters, close to 5 x 7 proportions, with a headline and one line',
+        '24 flyers with four extra lines for date, time, place and price',
+        '24 moving stories, 1080 x 1920',
+        '24 blank SVG drawings and 24 moving story backgrounds as MP4',
+      ],
+      id: [
+        '24 poster, proporsi mendekati 5 x 7, dengan judul dan satu baris teks',
+        '24 flyer dengan empat baris tambahan untuk tanggal, jam, tempat, dan harga',
+        '24 story bergerak, 1080 x 1920',
+        '24 gambar SVG tanpa tulisan dan 24 latar story bergerak dalam format MP4',
+      ],
+    },
+    canChange: {
+      en: 'All the words in all 72, and the colours of the posters and flyers. A new colour applies to every part that shares the old one. The moving stories are videos, so their colours stay as they are.',
+      id: 'Semua tulisan di ke-72 desain, serta warna poster dan flyer. Warna baru berlaku untuk semua bagian yang warnanya sama. Story bergerak berupa video, jadi warnanya tidak bisa diganti.',
+    },
+    printing: {
+      en: 'The files have no bleed. If a print shop prints to the edge, tell them before you order.',
+      id: 'Berkasnya tidak punya area bleed. Kalau percetakan mencetak sampai tepi kertas, beri tahu mereka sebelum memesan.',
+    },
+    madeWith: {
+      en: "The drawings were designed with AI-assisted code, then checked and corrected one by one. No other artist's work was copied or traced.",
+      id: 'Gambarnya dirancang dengan kode berbantuan AI, lalu diperiksa dan diperbaiki satu per satu. Tidak ada karya seniman lain yang disalin atau dijiplak.',
+    },
+    format: { en: 'ZIP with a PDF guide and three Canva links', id: 'ZIP berisi panduan PDF dan tiga tautan Canva' },
+    needs: { en: 'A Canva account. A free one is enough.', id: 'Akun Canva. Akun gratis sudah cukup.' },
+    license: {
+      en: "Use them for your own business and for client work. You can't resell or share the templates or drawings.",
+      id: 'Boleh dipakai untuk usahamu sendiri dan pekerjaan klien. Template dan gambarnya tidak boleh dijual ulang atau dibagikan.',
+    },
+    refund: { en: 'Within 14 days of buying', id: 'Dalam 14 hari setelah membeli' },
+    cover: { id: 'retro-poster-templates', width: 1280, height: 720 },
+    card: { id: 'retro-poster-templates-card', width: 600, height: 600 },
+    video: '/media/retro-poster-templates/video.mp4',
+    videoLabel: {
+      en: 'Retro posters appear, the words on one of them change, and the moving stories play. No sound.',
+      id: 'Poster retro bermunculan, tulisan di salah satunya diganti, lalu story bergerak diputar. Tanpa suara.',
+    },
+    href: `${STORE_URL}/l/retro-poster-templates`,
+  },
+  {
     slug: KIT_SLUG,
-    name: 'Client Feedback Kit',
+    name: { en: 'Client Feedback Kit', id: 'Client Feedback Kit' },
     tagline: { en: 'Website notes straight to Google Sheets', id: 'Catatan situs langsung masuk Google Sheets' },
     price: 29,
     desc: {
@@ -142,6 +210,10 @@ export const PRODUCTS: ProductItem[] = [
     refund: { en: 'Within 14 days of buying', id: 'Dalam 14 hari setelah membeli' },
     cover: { id: 'client-feedback-kit', width: 1280, height: 720 },
     video: '/assets/video/client-feedback-kit-demo.mp4',
+    videoLabel: {
+      en: 'A client clicks a headline, types a note, and it appears as a row in Google Sheets. No sound.',
+      id: 'Klien mengeklik judul, menulis catatan, lalu catatannya muncul sebagai baris di Google Sheets. Tanpa suara.',
+    },
     demoUrl: '/client-feedback-kit/demo/',
     demoNote: {
       en: 'In the demo you are the client. Click any part of a made-up garden website, write a note, and see it arrive in a sample sheet. Nothing is sent to us.',
@@ -151,7 +223,7 @@ export const PRODUCTS: ProductItem[] = [
   },
   {
     slug: 'free-ai-prompts',
-    name: '50 Free AI Prompts',
+    name: { en: '50 Free AI Prompts', id: '50 Free AI Prompts' },
     tagline: { en: 'A 13-page PDF', id: 'PDF 13 halaman' },
     price: 0,
     desc: {

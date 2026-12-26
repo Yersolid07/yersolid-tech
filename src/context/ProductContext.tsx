@@ -34,7 +34,7 @@ interface ProductHistoryState {
 const isUnknownPath = (path: string) => path !== '/' && path !== '/index.html';
 
 export function ProductProvider({ children }: { children: ReactNode }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [path, setPath] = useState(() => window.location.pathname);
 
   useEffect(() => {
@@ -69,8 +69,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.title = product ? `${product.name} | Yersolid Studio` : t.pageTitle;
-  }, [product, t]);
+    document.title = product ? `${product.name[lang]} | Yersolid Studio` : t.pageTitle;
+  }, [product, lang, t]);
 
   const value = useMemo(
     () => ({ product, missing, openProduct, closeProduct }),

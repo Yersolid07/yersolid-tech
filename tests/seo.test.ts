@@ -12,7 +12,7 @@ test('every product page has its own title, address, image and price data', () =
     assert.match(page, new RegExp(`<link rel="canonical" href="https://shop\\.yersolid\\.web\\.id/p/${product.slug}/"`));
     assert.ok(page.includes(`/assets/covers/${product.cover.id}.jpg`));
     const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(page)?.[1] ?? '');
-    assert.equal(data.name, product.name);
+    assert.equal(data.name, product.name.en);
     assert.equal(data.offers.price, product.price);
   }
 });
@@ -33,7 +33,7 @@ test('link previews on every network show the product, not the shop', () => {
 test('text with markup characters cannot break the page', () => {
   const product = findProduct('client-feedback-kit');
   assert.ok(product);
-  const page = productPage(shell, { ...product, name: 'A "quoted" </script><b>' });
+  const page = productPage(shell, { ...product, name: { en: 'A "quoted" </script><b>', id: '' } });
   assert.ok(!page.includes('</script><b>'));
 });
 

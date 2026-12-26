@@ -12,7 +12,7 @@ interface ProductPictureProps {
 export function ProductPicture({ image, alt, sizes, className = '' }: ProductPictureProps) {
   return (
     <img
-      src={imageUrl(image, 800)}
+      src={imageUrl(image, Math.min(800, image.width))}
       srcSet={imageSrcSet(image)}
       sizes={sizes}
       alt={alt}

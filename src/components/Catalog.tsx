@@ -12,10 +12,15 @@ function ProductCard({ product }: { product: ProductItem }) {
     <li>
       <a {...link(product.slug)} className="product-card">
         <span className="product-card-media">
-          <ProductPicture image={product.cover} alt="" sizes="(min-width: 1240px) 580px, (min-width: 640px) 46vw, 132px" />
+          <ProductPicture
+            image={product.card ?? product.cover}
+            alt=""
+            sizes="(min-width: 1240px) 382px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 132px"
+            className={product.card ? 'product-picture-fill' : ''}
+          />
         </span>
         <span className="product-card-text">
-          <span className="display text-[18px] leading-tight sm:text-[22px]">{product.name}</span>
+          <span className="display text-[18px] leading-tight sm:text-[22px]">{product.name[lang]}</span>
           <span className="text-[15px] leading-snug text-stone">{product.tagline[lang]}</span>
           <span className="mt-auto pt-1.5 text-[17px] font-bold tabular-nums text-ivory">
             {formatPrice(product.price, lang)}

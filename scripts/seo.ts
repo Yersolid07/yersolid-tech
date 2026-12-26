@@ -17,7 +17,7 @@ function productSchema(product: ProductItem) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.name,
+    name: product.name.en,
     description: product.desc.en,
     image: shareImage(product),
     brand: { '@type': 'Brand', name: 'Yersolid Studio' },
@@ -44,7 +44,7 @@ const withHead = (html: string, extra: string) => replaceOnce(html, /<\/head>/, 
 export function homePage(html: string): string {
   const list = PRODUCTS.map(
     (p) =>
-      `<li><a href="${productPath(p.slug)}">${escapeHtml(p.name)}</a>, ${priceText(p)}. ${escapeHtml(p.tagline.en)}</li>`
+      `<li><a href="${productPath(p.slug)}">${escapeHtml(p.name.en)}</a>, ${priceText(p)}. ${escapeHtml(p.tagline.en)}</li>`
   ).join('');
   const schema = {
     '@context': 'https://schema.org',
@@ -58,7 +58,7 @@ export function homePage(html: string): string {
 }
 
 export function productPage(html: string, product: ProductItem): string {
-  const title = escapeHtml(`${product.name} | Yersolid Studio`);
+  const title = escapeHtml(`${product.name.en} | Yersolid Studio`);
   const description = escapeHtml(`${priceText(product)}. ${product.desc.en}`);
   const url = productUrl(product);
   const image = shareImage(product);
@@ -83,7 +83,7 @@ export function productPage(html: string, product: ProductItem): string {
   page = replaceOnce(page, /<meta\s+property="og:image"[^>]*>/, `<meta property="og:image" content="${image}" />`);
 
   const body = [
-    `<h1>${escapeHtml(product.name)}</h1>`,
+    `<h1>${escapeHtml(product.name.en)}</h1>`,
     `<p>${description}</p>`,
     `<ul>${product.features.en.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`,
     `<p><a href="${product.href}">Gumroad</a> <a href="/">Yersolid Studio</a></p>`,

@@ -27,6 +27,8 @@ A product needs `cover.id` in `public/assets/img` at 480, 800 and full width (We
 
 Buy links keep the `utm_*` values a visitor arrived with. Without them, the sale is credited to `utm_source=shop`.
 
+The retro template pack's cover, thumbnail and video live in `public/media/retro-poster-templates/`. Gumroad copies them from there, and nginx lets only `https://gumroad.com` read that folder across origins. After changing them, run `scripts/retro-images.sh` to rebuild the shop's own sizes. Never put the paid ZIP or the Canva links in this repository.
+
 The demo is a copy of the one in the kit. Replace the files in `public/client-feedback-kit/` when the kit changes.
 
 ## Pinterest

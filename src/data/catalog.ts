@@ -5,7 +5,8 @@ export function formatPrice(price: number, lang: Lang): string {
   return `$${price}`;
 }
 
-const SHOP_TRACKING = { utm_source: 'shop', utm_medium: 'site', utm_campaign: 'kit-launch' };
+const SHOP_TRACKING = { utm_source: 'shop', utm_medium: 'site' };
+const DEFAULT_CAMPAIGN = 'kit-launch';
 const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 
 function arrivalTags(search: string): [string, string][] {
@@ -27,7 +28,8 @@ export function demoLink(demoUrl: string, search = ''): string {
 export function checkoutUrl(product: ProductItem, search = ''): string {
   const url = new URL(product.href);
   const tags = arrivalTags(search);
-  for (const [key, value] of tags.length > 0 ? tags : Object.entries(SHOP_TRACKING)) {
+  const shopTags = { ...SHOP_TRACKING, utm_campaign: product.campaign ?? DEFAULT_CAMPAIGN };
+  for (const [key, value] of tags.length > 0 ? tags : Object.entries(shopTags)) {
     url.searchParams.set(key, value);
   }
   return url.toString();
@@ -47,5 +49,8 @@ export function slugFromPath(pathname: string): string | null {
 export const imageUrl = (image: ProductImage, width: number = image.width) =>
   `/assets/img/${image.id}-${width}.webp`;
 
+/** Never wider than the original, so a small image is not stretched. */
+export const imageWidths = (image: ProductImage) => [480, 800].filter((w) => w < image.width).concat(image.width);
+
 export const imageSrcSet = (image: ProductImage) =>
-  [480, 800, image.width].map((w) => `${imageUrl(image, w)} ${w}w`).join(', ');
+  imageWidths(image).map((w) => `${imageUrl(image, w)} ${w}w`).join(', ');

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buyLabel, checkoutUrl, demoLink, formatPrice, productPath, slugFromPath } from '../src/data/catalog.ts';
+import { buyLabel, checkoutUrl, demoLink, formatPrice, imageUrl, imageWidths, productPath, slugFromPath } from '../src/data/catalog.ts';
 import { COPY } from '../src/data/copy.ts';
-import { KIT_SLUG, PRODUCTS, findProduct } from '../src/data/products.ts';
+import { KIT_SLUG, PRODUCTS, RETRO_SLUG, findProduct } from '../src/data/products.ts';
 
 const kit = findProduct(KIT_SLUG);
 assert.ok(kit);
+const retro = findProduct(RETRO_SLUG);
+assert.ok(retro);
 
 test('paid products show their price and free products never do', () => {
   for (const product of PRODUCTS) {
@@ -22,6 +24,14 @@ test('a visitor without a campaign is credited to the shop', () => {
   assert.equal(
     checkoutUrl(kit),
     'https://yersolid.gumroad.com/l/client-feedback-kit?utm_source=shop&utm_medium=site&utm_campaign=kit-launch'
+  );
+});
+
+test('the retro templates lead the shop and have their own campaign', () => {
+  assert.equal(PRODUCTS[0], retro);
+  assert.equal(
+    checkoutUrl(retro),
+    'https://yersolid.gumroad.com/l/retro-poster-templates?utm_source=shop&utm_medium=site&utm_campaign=retro-launch'
   );
 });
 
@@ -55,14 +65,16 @@ test('prices read naturally', () => {
   assert.equal(formatPrice(29, 'id'), '$29');
 });
 
-test('the hero button and the kit agree on the price', () => {
-  for (const lang of ['en', 'id'] as const) assert.ok(COPY[lang].hero.secondary.includes(`$${kit.price}`));
+test('the hero button and the lead product agree on the price', () => {
+  for (const lang of ['en', 'id'] as const) assert.ok(COPY[lang].hero.primary.includes(`$${retro.price}`));
 });
 
 test('every file the shop points to exists', () => {
   for (const product of PRODUCTS) {
-    const { cover, video, demoUrl } = product;
-    const files = [480, 800, cover.width].map((width) => `assets/img/${cover.id}-${width}.webp`);
+    const { cover, card, video, demoUrl } = product;
+    const files = [cover, ...(card ? [card] : [])].flatMap((image) =>
+      imageWidths(image).map((width) => imageUrl(image, width).slice(1))
+    );
     files.push(`assets/covers/${cover.id}.jpg`);
     if (video) files.push(video.slice(1));
     if (demoUrl) files.push(`${demoUrl.slice(1)}index.html`);

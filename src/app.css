@@ -312,6 +312,11 @@ main:focus,
   height: auto;
 }
 
+.product-picture-fill {
+  height: 100%;
+  object-fit: cover;
+}
+
 .product-grid {
   display: grid;
   margin-top: 0.75rem;
@@ -549,6 +554,10 @@ main:focus,
     transition: transform 320ms var(--ease-out-expo);
   }
 
+  .product-card-media .product-picture-fill {
+    object-fit: cover;
+  }
+
   .product-card-text {
     flex: 1;
   }
@@ -594,6 +603,10 @@ main:focus,
 }
 
 @media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .ys-dialog[data-placement="center"] .product-detail {
     display: grid;
     grid-template: "media main" auto "facts main" 1fr / 1.1fr 1fr;

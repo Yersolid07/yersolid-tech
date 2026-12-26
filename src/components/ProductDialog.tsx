@@ -44,6 +44,12 @@ function MoreAboutProduct({ product }: { product: ProductItem }) {
 
   return (
     <>
+      {product.canChange && (
+        <>
+          <h3 className={heading}>{t.product.canChange}</h3>
+          <p className="mt-2 text-[15px] leading-relaxed text-stone">{product.canChange[lang]}</p>
+        </>
+      )}
       {product.steps && (
         <>
           <h3 className={heading}>{t.product.steps}</h3>
@@ -87,6 +93,8 @@ function ProductDetail({ product }: { product: ProductItem }) {
     [t.product.needs, product.needs[lang]],
     [t.product.license, product.license[lang]],
     [t.product.refund, product.refund[lang]],
+    ...(product.printing ? [[t.product.printing, product.printing[lang]]] : []),
+    ...(product.madeWith ? [[t.product.madeWith, product.madeWith[lang]]] : []),
   ];
 
   return (
@@ -99,7 +107,7 @@ function ProductDetail({ product }: { product: ProductItem }) {
             <ProductPicture
               image={product.cover}
               sizes="(min-width: 1024px) 560px, 100vw"
-              alt={product.name}
+              alt={product.name[lang]}
               className="rounded-xl"
             />
           )}
@@ -108,7 +116,7 @@ function ProductDetail({ product }: { product: ProductItem }) {
           )}
         </div>
         <div className="product-detail-main">
-          <h2 className="display text-[clamp(26px,3vw,36px)]">{product.name}</h2>
+          <h2 className="display text-[clamp(26px,3vw,36px)]">{product.name[lang]}</h2>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-[17px] text-stone">
             <span className="text-[22px] font-bold tabular-nums text-ivory">{formatPrice(product.price, lang)}</span>
             <span>{product.tagline[lang]}</span>
@@ -160,12 +168,12 @@ function ProductDetail({ product }: { product: ProductItem }) {
 }
 
 export function ProductDialog() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { product, closeProduct } = useProduct();
   if (!product) return null;
   return (
     <Dialog
-      label={product.name}
+      label={product.name[lang]}
       closeLabel={t.product.close}
       onClose={closeProduct}
       toolbar={<CopyLinkButton slug={product.slug} />}

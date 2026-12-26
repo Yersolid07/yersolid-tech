@@ -8,7 +8,7 @@ import {
 } from '../data/products';
 
 export function Footer() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const link = useProductLink();
 
   return (
@@ -28,7 +28,7 @@ export function Footer() {
             {PRODUCTS.map((p) => (
               <li key={p.slug}>
                 <a {...link(p.slug)} className="footer-link">
-                  {p.name}
+                  {p.name[lang]}
                 </a>
               </li>
             ))}

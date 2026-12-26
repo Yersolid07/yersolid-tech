@@ -4,7 +4,7 @@ import type { ProductItem } from '../data/products';
 
 /** Waits for a tap, so nobody downloads the video or sees movement they did not ask for. */
 export function ProductVideo({ product }: { product: ProductItem }) {
-  const { t } = useLanguage();
+  const { lang } = useLanguage();
   if (!product.video) return null;
   return (
     <video
@@ -12,7 +12,7 @@ export function ProductVideo({ product }: { product: ProductItem }) {
       poster={imageUrl(product.cover)}
       width={product.cover.width}
       height={product.cover.height}
-      aria-label={t.product.videoLabel}
+      aria-label={product.videoLabel?.[lang]}
       controls
       muted
       playsInline
