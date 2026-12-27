@@ -398,6 +398,39 @@ main:focus,
   color: var(--color-stone);
 }
 
+/* ---------- About ---------- */
+
+.about-sections {
+  margin-top: 2.5rem;
+}
+
+.about-sections section {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-line);
+  padding-block: 1.75rem;
+  scroll-margin-top: 5rem;
+}
+
+.about-sections h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ivory);
+}
+
+.about-sections p {
+  max-width: 66ch;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-stone);
+}
+
+.about-sections p + p {
+  margin-top: 0.75rem;
+}
+
 /* ---------- Footer ---------- */
 
 .site-footer {
@@ -603,8 +636,9 @@ main:focus,
 }
 
 @media (min-width: 1024px) {
-  .product-grid {
-    grid-template-columns: repeat(3, 1fr);
+  .about-sections section {
+    grid-template-columns: 0.8fr 1.25fr;
+    gap: 3.5rem;
   }
 
   .ys-dialog[data-placement="center"] .product-detail {

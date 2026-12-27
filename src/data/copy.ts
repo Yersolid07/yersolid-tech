@@ -14,7 +14,7 @@ export interface CopyDictionary {
     checkoutNote: string; tryDemo: string; copyLink: string; copied: string; copyFailed: string;
   };
   faq: { title: string; contactLabel: string; items: { q: string; a: string }[] };
-  footer: { desc: string; productsHeading: string; studioHeading: string; storeLink: string; rights: string; checkoutBy: string };
+  footer: { desc: string; productsHeading: string; studioHeading: string; guidesHeading: string; aboutLink: string; storeLink: string; rights: string; checkoutBy: string };
 }
 
 export const COPY: Record<Lang, CopyDictionary> = {
@@ -65,7 +65,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     footer: {
       desc: 'Templates and small tools by Yersolid Studio.',
-      productsHeading: 'Products', studioHeading: 'Studio', storeLink: 'Gumroad store',
+      productsHeading: 'Products', studioHeading: 'Studio', guidesHeading: 'Free guides', aboutLink: 'About and contact', storeLink: 'Gumroad store',
       rights: 'Yersolid Studio. All rights reserved.', checkoutBy: 'Payments and delivery by Gumroad',
     },
   },
@@ -119,7 +119,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     footer: {
       desc: 'Template dan alat kecil dari Yersolid Studio.',
-      productsHeading: 'Produk', studioHeading: 'Studio', storeLink: 'Toko Gumroad',
+      productsHeading: 'Produk', studioHeading: 'Studio', guidesHeading: 'Panduan gratis (Inggris)', aboutLink: 'Tentang dan kontak', storeLink: 'Toko Gumroad',
       rights: 'Yersolid Studio. Hak cipta dilindungi.', checkoutBy: 'Pembayaran dan pengiriman oleh Gumroad',
     },
   },

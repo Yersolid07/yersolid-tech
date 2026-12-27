@@ -1,4 +1,5 @@
 import { useLanguage } from '../context/LanguageContext';
+import { ABOUT_PATH } from '../data/about';
 import { STUDIO_THREADS_HANDLE, STUDIO_THREADS_URL } from '../data/products';
 import { PlusCrossGlyph } from './Icons';
 
@@ -12,6 +13,11 @@ export function FaqSection() {
           {t.faq.contactLabel}{' '}
           <a href={STUDIO_THREADS_URL} target="_blank" rel="noopener noreferrer" className="text-link">
             @{STUDIO_THREADS_HANDLE}
+          </a>
+        </p>
+        <p className="mt-3">
+          <a href={ABOUT_PATH} className="text-link">
+            {t.footer.aboutLink}
           </a>
         </p>
       </div>

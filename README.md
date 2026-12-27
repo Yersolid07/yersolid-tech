@@ -20,10 +20,16 @@ npm run build
 | Products, prices, links | `src/data/products.ts` |
 | All other text, EN and ID | `src/data/copy.ts` |
 | Gumroad links and campaign tracking | `src/data/catalog.ts` |
+| About and contact page, EN and ID | `src/data/about.ts` |
+| Guide links in the footer and sitemap | `src/data/guides.ts` |
 | Page titles, link previews, sitemap | `index.html`, `scripts/seo.ts` |
 | Client Feedback Kit demo | `public/client-feedback-kit/` |
 
 A product needs `cover.id` in `public/assets/img` at 480, 800 and full width (WebP), and in `public/assets/covers` as JPEG for link previews. Only list products that are published on Gumroad. A closed Gumroad page still answers 200, so look at the page, not the status.
+
+A product with `unlisted: true` keeps its address for old links but is left out of the shop, the sitemap and search results. The free prompts are unlisted.
+
+The about page states the refund period, license and privacy terms. Change it whenever Gumroad or the shop changes, for example before adding analytics.
 
 Buy links keep the `utm_*` values a visitor arrived with. Without them, the sale is credited to `utm_source=shop`.
 
@@ -51,4 +57,4 @@ git switch -c restore-shop shop-ten-products
 
 ## Deploy
 
-nginx serves `/www/wwwroot/shop.yersolid.web.id` on the VPS. After `npm run build`, send `dist/` as a tar to `scripts/deploy-remote.sh`, run there as root. It backs up the live folder, swaps in the new one and keeps the generated `feeds/`. Copying `dist/` over by hand would drop the feeds. The nginx site also redirects the removed `/p/` addresses to the home page.
+nginx serves `/www/wwwroot/shop.yersolid.web.id` on the VPS. After `npm run build`, send `dist/` as a tar to `scripts/deploy-remote.sh`, run there as root. It backs up the live folder, swaps in the new one and keeps the generated `feeds/`. Copying `dist/` over by hand would drop the feeds. Every page is a real file, so nginx should answer unknown addresses with `404.html` and status 404, not with the home page. The nginx site also redirects the removed `/p/` addresses to the home page.

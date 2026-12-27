@@ -12,6 +12,8 @@ export interface ProductItem {
   slug: string;
   name: Text;
   tagline: Text;
+  /** Keeps its address for old links, but is left out of the shop, the sitemap and search results. */
+  unlisted?: boolean;
   /** US dollars; 0 means free. */
   price: number;
   desc: Text;
@@ -226,6 +228,7 @@ export const PRODUCTS: ProductItem[] = [
   },
   {
     slug: 'free-ai-prompts',
+    unlisted: true,
     name: { en: '50 Free AI Prompts', id: '50 Free AI Prompts' },
     tagline: { en: 'A 13-page PDF', id: 'PDF 13 halaman' },
     price: 0,
@@ -253,6 +256,8 @@ export const PRODUCTS: ProductItem[] = [
     href: `${STORE_URL}/l/kwiwtu`,
   },
 ];
+
+export const LISTED_PRODUCTS = PRODUCTS.filter((p) => !p.unlisted);
 
 export function findProduct(slug: string | null): ProductItem | null {
   return PRODUCTS.find((p) => p.slug === slug) ?? null;

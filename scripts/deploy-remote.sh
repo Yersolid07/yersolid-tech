@@ -7,7 +7,7 @@ N=$W.new-$S
 B=/opt/hermes/backups/shop-$S
 mkdir "$N" "$B"
 tar xf - -C "$N"
-for f in index.html client-feedback-kit/demo/index.html guides/hero-section-layouts/index.html pins/hero-section-layouts.png assets/pin-fonts/figtree.woff2; do
+for f in index.html about/index.html guides/index.html 404.html client-feedback-kit/demo/index.html guides/hero-section-layouts/index.html pins/hero-section-layouts.png assets/pin-fonts/figtree.woff2; do
   test -s "$N/$f" || { echo "Missing in the build: $f. Nothing was changed; delete $N." >&2; exit 1; }
 done
 grep -q 'p:domain_verify' "$N/index.html" || { echo "The Pinterest domain tag is missing. Nothing was changed; delete $N." >&2; exit 1; }

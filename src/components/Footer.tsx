@@ -1,7 +1,9 @@
 import { useLanguage } from '../context/LanguageContext';
 import { useProductLink } from '../context/ProductContext';
+import { ABOUT_PATH } from '../data/about';
+import { GUIDES, guidePath } from '../data/guides';
 import {
-  PRODUCTS,
+  LISTED_PRODUCTS,
   STORE_URL,
   STUDIO_THREADS_HANDLE,
   STUDIO_THREADS_URL,
@@ -13,7 +15,7 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
-      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_1.6fr_0.9fr]">
+      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-12 sm:px-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1.2fr_0.8fr]">
         <div>
           <p translate="no" className="display text-[22px]">
             Yersolid Studio
@@ -25,7 +27,7 @@ export function Footer() {
             {t.footer.productsHeading}
           </h2>
           <ul className="mt-2">
-            {PRODUCTS.map((p) => (
+            {LISTED_PRODUCTS.map((p) => (
               <li key={p.slug}>
                 <a {...link(p.slug)} className="footer-link">
                   {p.name[lang]}
@@ -34,9 +36,28 @@ export function Footer() {
             ))}
           </ul>
         </nav>
+        <nav aria-labelledby="footer-guides">
+          <h2 id="footer-guides" className="text-[15px] font-semibold text-ivory">
+            {t.footer.guidesHeading}
+          </h2>
+          <ul className="mt-2">
+            {GUIDES.map((guide) => (
+              <li key={guide.slug}>
+                <a href={guidePath(guide.slug)} hrefLang="en" className="footer-link">
+                  {guide.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div>
           <h2 className="text-[15px] font-semibold text-ivory">{t.footer.studioHeading}</h2>
           <ul className="mt-2">
+            <li>
+              <a href={ABOUT_PATH} className="footer-link">
+                {t.footer.aboutLink}
+              </a>
+            </li>
             <li>
               <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className="footer-link">
                 {t.footer.storeLink}

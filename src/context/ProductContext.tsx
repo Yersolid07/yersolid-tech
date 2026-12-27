@@ -9,10 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 import { productPath, slugFromPath } from '../data/catalog';
+import { ABOUT, isAboutPath } from '../data/about';
 import { findProduct, type ProductItem } from '../data/products';
 import { useLanguage } from './LanguageContext';
 
 interface ProductContextValue {
+  path: string;
   product: ProductItem | null;
   /** The address points at a product that does not exist. */
   missing: boolean;
@@ -21,6 +23,7 @@ interface ProductContextValue {
 }
 
 const ProductContext = createContext<ProductContextValue>({
+  path: '/',
   product: null,
   missing: false,
   openProduct: () => undefined,
@@ -31,7 +34,7 @@ interface ProductHistoryState {
   ysOpened?: boolean;
 }
 
-const isUnknownPath = (path: string) => path !== '/' && path !== '/index.html';
+const isUnknownPath = (path: string) => path !== '/' && path !== '/index.html' && !isAboutPath(path);
 
 export function ProductProvider({ children }: { children: ReactNode }) {
   const { lang, t } = useLanguage();
@@ -69,12 +72,16 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.title = product ? `${product.name[lang]} | Yersolid Studio` : t.pageTitle;
-  }, [product, lang, t]);
+    document.title = product
+      ? `${product.name[lang]} | Yersolid Studio`
+      : isAboutPath(path)
+        ? `${ABOUT[lang].title} | Yersolid Studio`
+        : t.pageTitle;
+  }, [product, path, lang, t]);
 
   const value = useMemo(
-    () => ({ product, missing, openProduct, closeProduct }),
-    [product, missing, openProduct, closeProduct]
+    () => ({ path, product, missing, openProduct, closeProduct }),
+    [path, product, missing, openProduct, closeProduct]
   );
   return <ProductContext.Provider value={value}>{children}</ProductContext.Provider>;
 }

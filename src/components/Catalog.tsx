@@ -1,7 +1,7 @@
 import { useLanguage } from '../context/LanguageContext';
 import { useProduct, useProductLink } from '../context/ProductContext';
 import { formatPrice } from '../data/catalog';
-import { PRODUCTS, type ProductItem } from '../data/products';
+import { LISTED_PRODUCTS, type ProductItem } from '../data/products';
 import { ProductPicture } from './ProductPicture';
 
 function ProductCard({ product }: { product: ProductItem }) {
@@ -15,7 +15,7 @@ function ProductCard({ product }: { product: ProductItem }) {
           <ProductPicture
             image={product.card ?? product.cover}
             alt=""
-            sizes="(min-width: 1240px) 382px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 132px"
+            sizes="(min-width: 1240px) 584px, (min-width: 640px) 46vw, 132px"
             className={product.card ? 'product-picture-fill' : ''}
           />
         </span>
@@ -45,7 +45,7 @@ export function Catalog() {
       )}
       <h2 className="section-title">{t.collection.title}</h2>
       <ul className="product-grid">
-        {PRODUCTS.map((product) => (
+        {LISTED_PRODUCTS.map((product) => (
           <ProductCard key={product.slug} product={product} />
         ))}
       </ul>

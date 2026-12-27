@@ -1,24 +1,33 @@
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useProduct } from '../context/ProductContext';
+import { isAboutPath } from '../data/about';
 import { LanguageSwitch, ThemeToggle } from './Controls';
 import { Dialog } from './Dialog';
 import { MenuGlyph } from './Icons';
 
 export function Header() {
   const { t } = useLanguage();
+  const { path } = useProduct();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const onHome = !isAboutPath(path);
+  const home = onHome ? '' : '/';
   const links = [
-    ['#catalog', t.nav.products],
-    ['#faq', t.nav.faq],
+    [`${home}#catalog`, t.nav.products],
+    [`${home}#faq`, t.nav.faq],
   ];
 
   return (
     <header className="site-header">
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-3 sm:px-6">
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0 })}
+        <a
+          href="/"
+          onClick={(e) => {
+            if (!onHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            window.scrollTo({ top: 0 });
+          }}
           aria-label="Yersolid Studio"
           className="brand"
         >
@@ -26,7 +35,7 @@ export function Header() {
           <span translate="no" className="display text-[19px]">
             Yersolid Studio
           </span>
-        </button>
+        </a>
 
         <nav aria-label={t.nav.mainLabel} className="ml-auto hidden gap-1 md:flex">
           {links.map(([href, label]) => (
@@ -63,8 +72,9 @@ export function Header() {
                   href={href}
                   className="menu-link"
                   onClick={(e) => {
-                    e.preventDefault();
                     closeMenu();
+                    if (!onHome) return;
+                    e.preventDefault();
                     // The page is inert until the dialog has closed.
                     requestAnimationFrame(() => document.querySelector(href)?.scrollIntoView());
                   }}
